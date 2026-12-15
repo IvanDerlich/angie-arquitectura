@@ -208,17 +208,22 @@ test.describe('Obras and Proyectos Sections', () => {
   test('should preserve all placeholder brackets', async ({ page }) => {
     await page.goto(BASE_URL);
     
-    // Check for placeholder brackets in visible text
+    // Check for numbered placeholder brackets in visible text
     const body = await page.locator('body').textContent();
     
-    // Check for visible placeholders (description placeholders are in multiple cards)
-    expect(body).toContain('[DESCRIPCIÓN DEL PROYECTO — REEMPLAZAR POR TEXTO DE ANGIE]');
-    // Bio, email and Instagram are no longer placeholders
+    expect(body).toContain('[1 · Intro de la sección Obras — texto de Angie]');
+    expect(body).toContain('[2 · Descripción de Remodelación de sanitario]');
+    expect(body).toContain('[4 · Descripción de Casa Country]');
+    expect(body).toContain('[5 · Render o foto de Casa Country]');
+    expect(body).toContain('[6 · Intro de la sección Proyectos — texto de Angie]');
+    expect(body).toContain('[17 · Descripción del servicio Amoblamiento]');
     
-    // Verify Casa Country has location in data attribute (not displayed)
+    // Verify Casa Country location in data attribute (for quick-view / SPA)
     const casaCountryCard = page.locator('#obras .project-card').nth(1);
     const locationData = await casaCountryCard.getAttribute('data-location');
-    expect(locationData).toBe('[UBICACIÓN — A CONFIRMAR]');
+    expect(locationData).toBe('[3 · Ubicación de Casa Country]');
+    expect(await casaCountryCard.getAttribute('data-description')).toBe('[4 · Descripción de Casa Country]');
+    expect(await casaCountryCard.getAttribute('data-gallery')).toContain('[5 · Render o foto de Casa Country]');
   });
 
   test('should have correct section numbering', async ({ page }) => {
