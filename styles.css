@@ -130,104 +130,23 @@ a {
     align-items: center;
     padding-top: 80px;
     overflow: hidden;
-    background:
-        radial-gradient(ellipse at 18% 20%, rgba(127, 167, 201, 0.22), transparent 52%),
-        radial-gradient(ellipse at 88% 78%, rgba(201, 169, 140, 0.28), transparent 48%),
-        #F8F6F2;
 }
 
 .hero-bg {
-    display: none;
-}
-
-.hero-layout {
-    display: grid;
-    grid-template-columns: minmax(0, 1.05fr) minmax(280px, 420px);
-    grid-template-areas: "content photo";
-    gap: clamp(32px, 5vw, 72px);
-    align-items: center;
-    width: 100%;
-    min-height: calc(100vh - 100px);
-    padding: 32px 0 48px;
-}
-
-.hero-photo-card {
-    grid-area: photo;
-    position: relative;
-    width: 100%;
-    max-width: 420px;
-    margin-left: auto;
-    aspect-ratio: 403 / 671;
-    max-height: calc(100vh - 120px);
-    border-radius: 24px;
-    overflow: hidden;
-    box-shadow: 0 16px 48px rgba(47, 74, 99, 0.18);
-    background: #E8DCCB;
-}
-
-.hero-photo {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: center top;
-}
-
-.hero-photo-overlay {
     position: absolute;
+    top: 0;
     left: 0;
     right: 0;
     bottom: 0;
-    padding: 56px 22px 28px;
-    text-align: center;
-    background: linear-gradient(to top, rgba(47, 74, 99, 0.58) 0%, rgba(47, 74, 99, 0.18) 55%, transparent 100%);
-    pointer-events: none;
-}
-
-.hero-photo-name {
-    margin: 0;
-    color: #ffffff;
-    font-size: clamp(15px, 1.35vw, 20px);
-    font-weight: 300;
-    letter-spacing: 0.16em;
-    line-height: 1.25;
-    text-transform: uppercase;
-    text-shadow:
-        0 0 1px rgba(47, 74, 99, 0.85),
-        0 1px 2px rgba(0, 0, 0, 0.35);
-}
-
-.hero-photo-role {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 12px;
-    margin: 12px 0 0;
-    color: #ffffff;
-    font-size: 12px;
-    font-weight: 400;
-    letter-spacing: 0.22em;
-    text-transform: uppercase;
-    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
-}
-
-.hero-photo-role-text {
-    flex: 0 0 auto;
-}
-
-.hero-photo-role-line {
-    display: block;
-    width: 42px;
-    height: 1px;
-    background: rgba(255, 255, 255, 0.9);
+    background: linear-gradient(135deg, #E8DCCB 0%, #C9A98C 50%, #7FA7C9 100%);
+    opacity: 0.3;
 }
 
 .hero-content {
-    grid-area: content;
     position: relative;
     z-index: 1;
-    max-width: 640px;
-    padding: 12px 0;
+    max-width: 800px;
+    padding: 60px 0;
 }
 
 .hero-subtitle {
@@ -610,6 +529,8 @@ section {
 /* Sobre Mí Section */
 .sobre-mi {
     background-color: #E8DCCB;
+    /* First content section: keep section spacing below the fixed header */
+    padding-top: calc(100px + 80px);
 }
 
 .sobre-mi-grid {
@@ -619,49 +540,90 @@ section {
     align-items: center;
 }
 
-.sobre-mi-grid--text-only {
-    grid-template-columns: 1fr;
-}
-
 .sobre-mi-image-wrapper {
     position: relative;
-}
-
-.sobre-mi-image {
-    width: 100%;
+    overflow: hidden;
     border-radius: 16px;
     box-shadow: 0 8px 32px rgba(47, 74, 99, 0.15);
 }
 
-.sobre-mi-badge {
+.sobre-mi-image {
+    display: block;
+    width: 100%;
+    height: auto;
+    object-fit: contain;
+    object-position: top center;
+    border-radius: 0;
+    box-shadow: none;
+}
+
+.sobre-mi-photo-overlay {
     position: absolute;
-    bottom: 24px;
-    left: 24px;
-    background-color: white;
-    padding: 16px 20px;
-    border-radius: 12px;
-    box-shadow: 0 4px 16px rgba(47, 74, 99, 0.1);
+    left: 0;
+    right: 0;
+    bottom: 7%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 0 4%;
+    pointer-events: none;
+    text-align: center;
+    background: none;
+    border: none;
+    box-shadow: none;
 }
 
-.sobre-mi-badge-name {
-    font-size: 16px;
+.sobre-mi-photo-name {
+    margin: 0;
+    width: 100%;
+    max-width: 100%;
+    font-family: inherit;
+    font-size: clamp(1.15rem, 3.6vw, 2.35rem);
     font-weight: 600;
-    color: #2F4A63;
-    margin-bottom: 4px;
+    letter-spacing: 0.06em;
+    line-height: 1.05;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.94);
+    text-shadow:
+        0 0 1px rgba(47, 74, 99, 0.55),
+        0 1px 2px rgba(47, 74, 99, 0.45),
+        0 0 12px rgba(47, 74, 99, 0.25);
+    -webkit-text-stroke: 0.35px rgba(47, 74, 99, 0.28);
 }
 
-.sobre-mi-badge-title {
-    font-size: 13px;
-    color: #2F4A63;
-    opacity: 0.7;
+.sobre-mi-photo-role {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    width: 100%;
+    margin: 10px 0 0;
+}
+
+.sobre-mi-photo-role-line {
+    flex: 1 1 auto;
+    max-width: 72px;
+    height: 1px;
+    background: rgba(255, 255, 255, 0.78);
+    box-shadow: 0 0 1px rgba(47, 74, 99, 0.35);
+}
+
+.sobre-mi-photo-role-text {
+    flex: 0 0 auto;
+    font-family: inherit;
+    font-size: clamp(0.72rem, 1.5vw, 0.92rem);
+    font-weight: 500;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.92);
+    text-shadow:
+        0 0 1px rgba(47, 74, 99, 0.5),
+        0 1px 2px rgba(47, 74, 99, 0.4);
 }
 
 .sobre-mi-content {
-    max-width: 720px;
-}
-
-.sobre-mi-grid--text-only .sobre-mi-content {
-    max-width: 760px;
+    max-width: 540px;
 }
 
 .sobre-mi-text {
@@ -1069,6 +1031,10 @@ section {
         gap: 48px;
     }
 
+    .sobre-mi-content {
+        max-width: none;
+    }
+
     .projects-grid {
         grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
     }
@@ -1112,6 +1078,25 @@ section {
 
     .section-title {
         font-size: 28px;
+        /* Keep headings clear of the floating WhatsApp button */
+        padding-right: 72px;
+    }
+
+    .section-label {
+        padding-right: 72px;
+    }
+
+    .sobre-mi {
+        padding-top: calc(60px + 80px);
+    }
+
+    .sobre-mi .container {
+        padding-left: 20px;
+        padding-right: 20px;
+    }
+
+    .sobre-mi-photo-name {
+        font-size: clamp(1.05rem, 7.2vw, 1.55rem);
     }
 
     .hero-buttons {
@@ -1174,12 +1159,18 @@ section {
         padding: 0 16px;
     }
 
+    .sobre-mi .container {
+        padding-left: 16px;
+        padding-right: 16px;
+    }
+
     .hero-title {
         font-size: 32px;
     }
 
     .section-title {
         font-size: 24px;
+        padding-right: 72px;
     }
 
     .contacto-form-wrapper {
@@ -1647,53 +1638,44 @@ section {
     }
 }
 
-/* Mobile: tall rounded photo card first, then copy */
+/* Mobile hero stacking - text first, canvas below */
 @media (max-width: 768px) {
     .hero {
-        min-height: auto;
-        padding-top: 88px;
-        align-items: stretch;
-    }
-
-    .hero-layout {
-        display: flex;
+        display: flex !important;
         flex-direction: column;
-        gap: 28px;
-        min-height: 0;
-        padding: 12px 0 40px;
+        grid-template-columns: unset !important;
+        min-height: auto;
+        padding-top: 80px;
     }
-
-    .hero-photo-card {
+    
+    .hero .container {
         width: 100%;
-        max-width: none;
-        margin: 0;
-        max-height: none;
-        aspect-ratio: 403 / 671;
-        border-radius: 22px;
+        order: 1;
     }
-
+    
+    .hero-canvas-container {
+        width: 100% !important;
+        height: 55vh !important;
+        order: 2;
+        position: relative !important;
+    }
+    
+    .hero-canvas-container canvas {
+        width: 100% !important;
+        height: 100% !important;
+    }
+    
     .hero-content {
         max-width: 100%;
-        padding: 8px 0 0;
+        padding: 40px 0 32px;
     }
-
+    
     .hero-title {
         font-size: 36px;
         line-height: 1.2;
     }
-
+    
     .hero-card {
         max-width: 100%;
-    }
-
-    .hero-photo-name {
-        font-size: 15px;
-        letter-spacing: 0.14em;
-    }
-
-    .sobre-mi-grid,
-    .sobre-mi-grid--text-only {
-        grid-template-columns: 1fr;
-        gap: 40px;
     }
 }

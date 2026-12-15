@@ -24,8 +24,7 @@ test.describe('Ángeles Arquitectura - Desktop', () => {
         await expect(page.locator('#hero')).toBeVisible();
         await expect(page.locator('#obras')).toBeVisible();
         await expect(page.locator('#sobre-mi')).toBeVisible();
-        await expect(page.locator('.hero-photo')).toBeVisible();
-        await expect(page.locator('#unwoven-stage')).toHaveCount(0);
+        await expect(page.locator('#unwoven-stage')).toBeVisible();
     });
 
     test('card hover shows zoom effect', async ({ page }) => {
@@ -171,12 +170,15 @@ test.describe('Ángeles Arquitectura - Desktop', () => {
         await expect(lightbox).toHaveAttribute('hidden');
     });
 
-    test('Angie photo appears in hero and not in contact', async ({ page }) => {
+    test('Angie photo appears in Sobre mí and not in contact', async ({ page }) => {
         await page.goto(BASE_URL);
         
-        await expect(page.locator('.hero-photo[src="assets/angie-foto.png"]')).toBeVisible();
-        await expect(page.locator('.sobre-mi-image')).toHaveCount(0);
-        await expect(page.locator('.sobre-mi-badge')).toHaveCount(0);
+        // Unwoven hero uses text-only greeting card (no photo)
+        await expect(page.locator('.hero-card-img')).toHaveCount(0);
+        
+        await page.locator('#sobre-mi').scrollIntoViewIfNeeded();
+        const sobreMiImg = page.locator('.sobre-mi-image[src="assets/angie-foto.png"]');
+        await expect(sobreMiImg).toBeVisible();
         
         await page.locator('#contacto').scrollIntoViewIfNeeded();
         const contactImg = page.locator('.contacto-image img[src="assets/angie-foto.png"]');
@@ -191,8 +193,7 @@ test.describe('Ángeles Arquitectura - Mobile', () => {
         await page.goto(BASE_URL);
         await expect(page).toHaveTitle(/Ángeles Arquitectura/);
         await expect(page.locator('#hero')).toBeVisible();
-        await expect(page.locator('.hero-photo')).toBeVisible();
-        await expect(page.locator('#unwoven-stage')).toHaveCount(0);
+        await expect(page.locator('#unwoven-stage')).toBeVisible();
     });
 
     test('mobile quick-view works', async ({ page }) => {
