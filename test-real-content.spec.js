@@ -150,4 +150,28 @@ test.describe('Real Content Verification', () => {
         // Check Instagram in footer
         await expect(footer.locator('a[href*="instagram.com/arquitecturangeles"]')).toBeVisible();
     });
+
+    test('footer copyright and credit belong to Roldar / Ivan', async ({ page }) => {
+        await page.goto(BASE_URL);
+
+        const footer = page.locator('footer');
+        const copy = footer.locator('.footer-copy');
+        const credit = footer.locator('.footer-credit');
+
+        await expect(copy).toContainText('© 2026 Roldar');
+        await expect(copy).not.toContainText('Ángeles Arquitectura');
+        await expect(copy).not.toContainText('Ivan Derlich');
+        await expect(copy.locator('a[href="https://roldar.com"]')).toHaveAttribute('rel', 'noopener');
+        await expect(copy.locator('a[href="https://roldar.com"]')).toHaveAttribute('target', '_blank');
+
+        await expect(credit).toHaveText('Diseño web: Ivan Derlich · Roldar');
+        await expect(credit).not.toContainText('Clément');
+        await expect(credit).not.toContainText('Grellier');
+        await expect(credit).not.toContainText('Unwoven');
+        await expect(credit.locator('a[href="https://ivanderlich.com"]')).toHaveAttribute('rel', 'noopener');
+        await expect(credit.locator('a[href="https://ivanderlich.com"]')).toHaveAttribute('target', '_blank');
+        await expect(credit.locator('a[href="https://roldar.com"]')).toHaveAttribute('href', 'https://roldar.com');
+        await expect(credit.locator('a[href="https://roldar.com"]')).toHaveAttribute('target', '_blank');
+        await expect(credit.locator('a[href="https://roldar.com"]')).toHaveAttribute('rel', 'noopener');
+    });
 });

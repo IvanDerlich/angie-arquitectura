@@ -927,6 +927,19 @@ section {
     opacity: 0.5;
 }
 
+.footer-copy a,
+.footer-credit a {
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    transition: color 0.3s;
+}
+
+.footer-copy a:hover,
+.footer-credit a:hover {
+    color: #7FA7C9;
+}
+
 /* Floating WhatsApp Button */
 .whatsapp-float {
     position: fixed;

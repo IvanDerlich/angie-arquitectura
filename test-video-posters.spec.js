@@ -1,40 +1,31 @@
-const { test } = require('@playwright/test');
+const { test, expect } = require('@playwright/test');
+
+const BASE_URL = process.env.BASE_URL || 'http://localhost:8080/';
 
 test('verify video poster frames', async ({ page }) => {
-  await page.goto('https://ivanderlich.github.io/angie-arquitectura?t=' + Date.now() + '#/obra/bano');
+  // Fachada 03 includes gallery videos with poster frames
+  await page.goto(`${BASE_URL}#/proyecto/fachada-03`);
   await page.waitForLoadState('networkidle');
-  
-  // Wait for gallery to load
   await page.waitForTimeout(1000);
-  
-  // Find video in gallery
-  const videoThumbnail = page.locator('.project-gallery video.gallery-thumbnail').first();
-  
-  // Check if poster attribute exists
+
+  const videoThumbnail = page.locator('#project-view .project-gallery video.gallery-thumbnail').first();
+  await expect(videoThumbnail).toBeVisible({ timeout: 10000 });
+
   const poster = await videoThumbnail.getAttribute('poster');
-  console.log('Video poster attribute:', poster);
-  
-  // Check if video element has loaded poster
+  expect(poster).toBeTruthy();
+  expect(poster).toContain('-poster.jpg');
+
   const hasValidPoster = await videoThumbnail.evaluate(video => {
     return video.poster && video.poster.length > 0;
   });
-  console.log('Video has valid poster:', hasValidPoster);
-  
-  // Take screenshot
-  await page.screenshot({ path: '/workspace/video-poster-test.png', fullPage: true });
-  console.log('Screenshot saved to video-poster-test.png');
-  
-  // Click video to open lightbox
-  const videoItem = page.locator('.project-gallery .gallery-item').filter({ has: page.locator('video') }).first();
+  expect(hasValidPoster).toBe(true);
+
+  const videoItem = page.locator('#project-view .project-gallery .gallery-item').filter({ has: page.locator('video') }).first();
   await videoItem.click();
   await page.waitForTimeout(500);
-  
-  // Check lightbox video has poster
+
   const lightboxVideo = page.locator('.lightbox-stage video');
+  await expect(lightboxVideo).toBeVisible();
   const lightboxPoster = await lightboxVideo.getAttribute('poster');
-  console.log('Lightbox video poster:', lightboxPoster);
-  
-  // Screenshot lightbox
-  await page.screenshot({ path: '/workspace/lightbox-video-test.png' });
-  console.log('Screenshot saved to lightbox-video-test.png');
+  expect(lightboxPoster).toBeTruthy();
 });
