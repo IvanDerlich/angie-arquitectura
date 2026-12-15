@@ -114,15 +114,30 @@ const projectsData = {};
 
 // Activities data store
 const activitiesData = {
-    'proyecto': {
-        slug: 'proyecto',
-        name: 'Proyecto',
-        intro: '[REEMPLAZAR: intro de Proyecto]'
+    'reorganizacion-espacio': {
+        slug: 'reorganizacion-espacio',
+        name: 'Reorganización del espacio',
+        intro: 'Analizo y redistribuyo los espacios existentes para optimizar su funcionalidad y adaptarlos a nuevas necesidades.'
+    },
+    'diseno-mobiliario': {
+        slug: 'diseno-mobiliario',
+        name: 'Diseño de mobiliario',
+        intro: 'Diseño muebles y amoblamientos a medida que se integran perfectamente con el espacio y su materialidad.'
     },
     'direccion-de-obra': {
         slug: 'direccion-de-obra',
         name: 'Dirección de obra',
-        intro: '[REEMPLAZAR: intro de Dirección de obra]'
+        intro: 'Supervisé la correcta colocación de los artefactos y cerámicos. Y división de los espacios.'
+    },
+    'computo-materiales': {
+        slug: 'computo-materiales',
+        name: 'Cómputo de materiales',
+        intro: 'M2 cerámicos, bocas, tomas, puntos. Litros de pintura. Mezcla para revoque fino.'
+    },
+    'proyecto': {
+        slug: 'proyecto',
+        name: 'Proyecto',
+        intro: '[REEMPLAZAR: intro de Proyecto]'
     },
     'remodelaciones': {
         slug: 'remodelaciones',
@@ -139,14 +154,34 @@ const activitiesData = {
 // Work-Activities join table (many-to-many relationship)
 // Each entry describes what she did in that activity for that work
 const workActivities = [
-    // Example: { workSlug: 'bano', activitySlug: 'actividad-1', text: 'Diseñé la distribución...' }
-    // [REEMPLAZAR: agregar entradas reales]
+    { 
+        workSlug: 'bano', 
+        activitySlug: 'reorganizacion-espacio', 
+        text: 'Zonificación del espacio: de unificado tradicional a sectorizado por diferentes usos. Ideal para adaptarlo a un grupo familiar y hacer un uso más dinámico.' 
+    },
+    { 
+        workSlug: 'bano', 
+        activitySlug: 'diseno-mobiliario', 
+        text: 'Diseño compositivo y materialidad a usar: entre puertas, mesada, espejo, revestimientos, elección de grifería y adaptación de la antigua.' 
+    },
+    { 
+        workSlug: 'bano', 
+        activitySlug: 'direccion-de-obra', 
+        text: 'Supervisé la correcta colocación de los artefactos y cerámicos. Y división de los espacios.' 
+    },
+    { 
+        workSlug: 'bano', 
+        activitySlug: 'computo-materiales', 
+        text: 'M2 cerámicos, bocas, tomas, puntos. Litros de pintura. M³ de mezcla para revoque texturado.' 
+    }
 ];
 
 // Initialize project data from cards
 document.querySelectorAll('.project-card').forEach(card => {
     const slug = card.dataset.slug;
-    const coverImg = card.querySelector('.project-image-wrapper img').src;
+    const coverImgEl = card.querySelector('.project-image-wrapper img');
+    const coverImg = coverImgEl ? coverImgEl.src : '';
+    
     projectsData[slug] = {
         slug,
         type: card.dataset.type || 'proyecto', // 'obra' or 'proyecto'
@@ -157,7 +192,8 @@ document.querySelectorAll('.project-card').forEach(card => {
         gallery: JSON.parse(card.dataset.gallery || '[]'),
         design: card.dataset.design ? JSON.parse(card.dataset.design) : null,
         real: card.dataset.real ? JSON.parse(card.dataset.real) : null,
-        coverImage: coverImg
+        coverImage: coverImg,
+        isPlaceholder: card.classList.contains('project-card-en-obra')
     };
 });
 
@@ -249,12 +285,22 @@ document.querySelectorAll('.project-card').forEach(card => {
         const project = projectsData[slug];
         if (!project) return;
         
+        // Don't open quick view for placeholder projects
+        if (project.isPlaceholder) return;
+        
         currentSlug = slug;
         currentType = project.type;
         qvImage.src = project.coverImage;
         qvImage.alt = project.title;
         qvTitle.textContent = project.title;
-        qvCategory.textContent = `${project.category} · ${project.location}`;
+        
+        // Show category with location if location exists and is confirmed
+        if (project.location && project.location !== '[UBICACIÓN — A CONFIRMAR]' && !project.location.includes('REEMPLAZAR')) {
+            qvCategory.textContent = `${project.category} · ${project.location}`;
+        } else {
+            qvCategory.textContent = project.category;
+        }
+        
         qvDescription.textContent = project.description;
         
         quickView.hidden = false;
@@ -530,7 +576,7 @@ document.querySelectorAll('.project-card').forEach(card => {
             </div>
             <div class="project-info">
                 <h1 class="project-page-title">${project.title}</h1>
-                <p class="project-page-category">${project.category} · ${project.location}</p>
+                <p class="project-page-category">${project.category}${project.location && project.location !== '[UBICACIÓN — A CONFIRMAR]' && !project.location.includes('REEMPLAZAR') ? ' · ' + project.location : ''}</p>
                 <div class="project-page-description">
                     <p>${project.description}</p>
                 </div>

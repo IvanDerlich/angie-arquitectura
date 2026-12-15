@@ -23,7 +23,7 @@ test.describe('Obras and Proyectos Sections', () => {
     expect(obrasIndex).toBeLessThan(proyectosIndex);
   });
 
-  test('should have Obras section with Baño only', async ({ page }) => {
+  test('should have Obras section with Baño and Casa Country', async ({ page }) => {
     await page.goto(BASE_URL);
     
     await page.locator('#obras').scrollIntoViewIfNeeded();
@@ -31,12 +31,16 @@ test.describe('Obras and Proyectos Sections', () => {
     // Check section exists
     await expect(page.locator('#obras')).toBeVisible();
     
-    // Count cards in Obras (should be 1: Baño)
+    // Count cards in Obras (should be 2: Baño + Casa Country)
     const obrasCards = page.locator('#obras .project-card');
-    await expect(obrasCards).toHaveCount(1);
+    await expect(obrasCards).toHaveCount(2);
     
-    // Verify Baño is present
-    await expect(obrasCards.first()).toContainText('Transformación de baño');
+    // Verify Baño is present (featured first)
+    await expect(obrasCards.first()).toContainText('Remodelación de sanitario');
+    
+    // Verify Casa Country is present (marked as En obra)
+    await expect(obrasCards.nth(1)).toContainText('Casa Country');
+    await expect(obrasCards.nth(1)).toContainText('En obra');
   });
 
   test('should have Proyectos section with 5 projects', async ({ page }) => {
@@ -70,7 +74,7 @@ test.describe('Obras and Proyectos Sections', () => {
     await expect(quickView).toBeVisible();
     
     // Check content
-    await expect(quickView.locator('.quick-view-title')).toContainText('Transformación de baño');
+    await expect(quickView.locator('.quick-view-title')).toContainText('Remodelación de sanitario');
     await expect(quickView.locator('.quick-view-category')).toContainText('Remodelación');
     
     // Close modal
@@ -97,7 +101,7 @@ test.describe('Obras and Proyectos Sections', () => {
     
     // Project view should be visible
     await expect(page.locator('#project-view')).toBeVisible();
-    await expect(page.locator('.project-page-title')).toContainText('Transformación de baño');
+    await expect(page.locator('.project-page-title')).toContainText('Remodelación de sanitario');
   });
 
   test('should navigate to Proyecto detail page from quick-view', async ({ page }) => {
@@ -207,11 +211,14 @@ test.describe('Obras and Proyectos Sections', () => {
     // Check for placeholder brackets in visible text
     const body = await page.locator('body').textContent();
     
-    expect(body).toContain('[UBICACIÓN — REEMPLAZAR]');
+    // Check for visible placeholders (description placeholders are in multiple cards)
     expect(body).toContain('[DESCRIPCIÓN DEL PROYECTO — REEMPLAZAR POR TEXTO DE ANGIE]');
-    expect(body).toContain('[BIO — REEMPLAZAR POR TEXTO DE ANGIE]');
-    expect(body).toContain('[EMAIL — REEMPLAZAR]');
-    expect(body).toContain('[INSTAGRAM — REEMPLAZAR]');
+    // Bio, email and Instagram are no longer placeholders
+    
+    // Verify Casa Country has location in data attribute (not displayed)
+    const casaCountryCard = page.locator('#obras .project-card').nth(1);
+    const locationData = await casaCountryCard.getAttribute('data-location');
+    expect(locationData).toBe('[UBICACIÓN — A CONFIRMAR]');
   });
 
   test('should have correct section numbering', async ({ page }) => {
@@ -257,7 +264,7 @@ test.describe('Obras and Proyectos Sections', () => {
     
     // Should show project view directly
     await expect(page.locator('#project-view')).toBeVisible();
-    await expect(page.locator('.project-page-title')).toContainText('Transformación de baño');
+    await expect(page.locator('.project-page-title')).toContainText('Remodelación de sanitario');
   });
 
   test('deep link to proyecto should work', async ({ page }) => {
@@ -286,5 +293,95 @@ test.describe('Obras and Proyectos Sections', () => {
     
     // Should be back on main site
     await expect(page.locator('#obras')).toBeVisible();
+  });
+
+  test('should not use captioned image filenames in Obras section', async ({ page }) => {
+    await page.goto(BASE_URL);
+    
+    // Get all image src attributes in Obras section
+    const imageSrcs = await page.locator('#obras img').evaluateAll(imgs => 
+      imgs.map(img => img.getAttribute('src') || '')
+    );
+    
+    // Check that no image filename matches the caption pattern
+    const captionPattern = /fachada|antes|despues/i;
+    const captionedImages = imageSrcs.filter(src => {
+      const filename = src.split('/').pop() || '';
+      return captionPattern.test(filename);
+    });
+    
+    expect(captionedImages).toHaveLength(0);
+  });
+
+  test('should show bathroom activities', async ({ page }) => {
+    await page.goto(BASE_URL);
+    
+    await page.locator('#obras').scrollIntoViewIfNeeded();
+    
+    const banoCard = page.locator('#obras .project-card').first();
+    
+    // Check for activities text
+    const activitiesText = await banoCard.locator('.project-activities').textContent();
+    
+    expect(activitiesText).toContain('Dirección de obra');
+  });
+
+  test('should show location for bathroom obra', async ({ page }) => {
+    await page.goto(BASE_URL);
+    
+    await page.locator('#obras').scrollIntoViewIfNeeded();
+    
+    const banoCard = page.locator('#obras .project-card').first();
+    
+    // Check that location is shown
+    const cardText = await banoCard.textContent();
+    expect(cardText).toContain('Ciudad de Mendoza');
+  });
+
+  test('mobile: images should be full-width and crisp at 390x844', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(BASE_URL);
+    
+    await page.locator('#obras').scrollIntoViewIfNeeded();
+    
+    // Check bathroom image wrapper width
+    const banoImageWrapper = page.locator('#obras .project-card').first().locator('.project-image-wrapper');
+    const imageWrapperWidth = await banoImageWrapper.evaluate(el => el.offsetWidth);
+    
+    // Should be at least 340px wide
+    expect(imageWrapperWidth).toBeGreaterThanOrEqual(340);
+    
+    // Check that image fills the wrapper
+    const banoImage = banoImageWrapper.locator('img');
+    const imageWidth = await banoImage.evaluate(el => el.offsetWidth);
+    
+    expect(imageWidth).toBeGreaterThanOrEqual(340);
+  });
+
+  test('should have Presupuesto section without prices', async ({ page }) => {
+    await page.goto(BASE_URL);
+    
+    // Check nav item
+    const navPresupuesto = page.locator('nav a[href="#precios"]');
+    await expect(navPresupuesto).toBeVisible();
+    await expect(navPresupuesto).toContainText('Presupuesto');
+    
+    // Check section exists
+    await page.locator('#precios').scrollIntoViewIfNeeded();
+    await expect(page.locator('#precios')).toBeVisible();
+    
+    // Check section label
+    await expect(page.locator('#precios .section-label')).toContainText('PRESUPUESTO');
+    
+    // Check WhatsApp button exists
+    const whatsappBtn = page.locator('#precios a.btn-primary');
+    await expect(whatsappBtn).toBeVisible();
+    await expect(whatsappBtn).toContainText('Consultame por WhatsApp');
+    
+    // Verify no price placeholders or prices are shown
+    const sectionText = await page.locator('#precios').textContent();
+    expect(sectionText).not.toContain('$[PRECIO]');
+    expect(sectionText).not.toContain('Desde $');
+    expect(sectionText).not.toContain('precio-item');
   });
 });
