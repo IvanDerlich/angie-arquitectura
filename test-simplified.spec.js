@@ -52,7 +52,9 @@ test.describe('Ángeles Arquitectura - Simplified', () => {
             return text;
         });
         
-        expect(visibleText).toMatch(/\[.*REEMPLAZAR.*\]/);
+        // Numbered placeholders Angie can fill by item number
+        expect(visibleText).toMatch(/\[\d+ · .+\]/);
+        expect(visibleText).toContain('[1 · Intro de la sección Obras — texto de Angie]');
     });
 
     test('project cards with images have clean covers', async ({ page }) => {
