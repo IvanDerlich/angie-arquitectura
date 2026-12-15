@@ -80,6 +80,13 @@ document.querySelectorAll('a[href^="#"]').forEach(anchor => {
         if (href.startsWith('#/obra/') || href.startsWith('#/proyecto/') || href.startsWith('#/actividad/')) return;
         
         e.preventDefault();
+
+        // Update hash so SPA routing can leave project/activity views.
+        // route() then shows the main site and smooth-scrolls to the section.
+        if (window.location.hash !== href) {
+            window.location.hash = href;
+            return;
+        }
         
         const target = document.querySelector(href);
         if (target) {

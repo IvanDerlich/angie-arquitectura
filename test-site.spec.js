@@ -1,14 +1,17 @@
 const { test, expect } = require('@playwright/test');
 
-const BASE_URL = 'https://ivanderlich.github.io/angie-arquitectura/';
+const BASE_URL = process.env.BASE_URL || 'http://localhost:8080/';
 
-const projects = [
-    { slug: 'fachada-01', title: 'Rediseño de fachada 01' },
-    { slug: 'fachada-02', title: 'Rediseño de fachada 02' },
-    { slug: 'fachada-03', title: 'Rediseño de fachada 03' },
-    { slug: 'dormitorios', title: 'Diseño de dormitorios' },
-    { slug: 'bano', title: 'Transformación de baño' },
-    { slug: 'cocina', title: 'Amoblamiento de cocina' }
+const obraProjects = [
+    { slug: 'bano', title: 'Remodelación de sanitario', section: '#obras' }
+];
+
+const proyectoProjects = [
+    { slug: 'fachada-01', title: 'Rediseño de fachada 01', section: '#proyectos' },
+    { slug: 'fachada-02', title: 'Rediseño de fachada 02', section: '#proyectos' },
+    { slug: 'fachada-03', title: 'Rediseño de fachada 03', section: '#proyectos' },
+    { slug: 'dormitorios', title: 'Diseño de dormitorios', section: '#proyectos' },
+    { slug: 'cocina', title: 'Amoblamiento de cocina', section: '#proyectos' }
 ];
 
 test.describe('Ángeles Arquitectura - Desktop', () => {
@@ -18,81 +21,113 @@ test.describe('Ángeles Arquitectura - Desktop', () => {
         await page.goto(BASE_URL);
         await expect(page).toHaveTitle(/Ángeles Arquitectura/);
         
-        // Check main sections exist
         await expect(page.locator('#hero')).toBeVisible();
         await expect(page.locator('#obras')).toBeVisible();
         await expect(page.locator('#sobre-mi')).toBeVisible();
+        await expect(page.locator('#unwoven-stage')).toBeVisible();
     });
 
     test('card hover shows zoom effect', async ({ page }) => {
         await page.goto(BASE_URL);
         await page.locator('#obras').scrollIntoViewIfNeeded();
         
-        const firstCard = page.locator('.project-card').first();
-        const image = firstCard.locator('.project-image-wrapper img');
+        const firstCard = page.locator('#obras .project-card').first();
         
-        // Check cursor is zoom-in
         await expect(firstCard.locator('.project-image-wrapper')).toHaveCSS('cursor', 'zoom-in');
         
-        // Hover should trigger scale transform
         await firstCard.hover();
-        await page.waitForTimeout(500); // Wait for transition
+        await page.waitForTimeout(500);
     });
 
-    for (const project of projects) {
-        test(`quick-view opens for ${project.title}`, async ({ page }) => {
+    for (const project of obraProjects) {
+        test(`quick-view opens for obra ${project.title}`, async ({ page }) => {
             await page.goto(BASE_URL);
-            await page.locator('#obras').scrollIntoViewIfNeeded();
+            await page.locator(project.section).scrollIntoViewIfNeeded();
             
-            // Click the card
             await page.locator(`.project-card[data-slug="${project.slug}"]`).click();
             
-            // Quick view should be visible
             const quickView = page.locator('#quick-view');
             await expect(quickView).not.toHaveAttribute('hidden');
             
-            // Check content
             await expect(quickView.locator('.quick-view-title')).toContainText(project.title);
             await expect(quickView.locator('.quick-view-image')).toBeVisible();
             await expect(quickView.locator('.quick-view-full')).toContainText('Ver proyecto completo');
             
-            // Close with Esc
             await page.keyboard.press('Escape');
             await expect(quickView).toHaveAttribute('hidden');
         });
 
-        test(`navigates to full project page for ${project.slug}`, async ({ page }) => {
+        test(`navigates to full obra page for ${project.slug}`, async ({ page }) => {
             await page.goto(BASE_URL);
-            await page.locator('#obras').scrollIntoViewIfNeeded();
+            await page.locator(project.section).scrollIntoViewIfNeeded();
             
-            // Click card to open quick-view
             await page.locator(`.project-card[data-slug="${project.slug}"]`).click();
-            
-            // Click "Ver proyecto completo"
             await page.locator('.quick-view-full').click();
             
-            // Should navigate to project page
             await expect(page).toHaveURL(`${BASE_URL}#/obra/${project.slug}`);
             await expect(page).toHaveTitle(new RegExp(project.title));
             
-            // Project page should be visible
             const projectView = page.locator('#project-view');
             await expect(projectView).not.toHaveAttribute('hidden');
             await expect(projectView.locator('.project-page-title')).toContainText(project.title);
             
-            // Gallery should exist
-            await expect(projectView.locator('.project-gallery')).toBeVisible();
+            await expect(projectView.locator('.project-gallery').first()).toBeVisible();
             
-            // Main sections should be hidden
             await expect(page.locator('header')).toHaveAttribute('hidden');
             await expect(page.locator('#obras')).toHaveAttribute('hidden');
         });
 
-        test(`deep link works for ${project.slug}`, async ({ page }) => {
-            // Navigate directly to project page
+        test(`deep link works for obra ${project.slug}`, async ({ page }) => {
             await page.goto(`${BASE_URL}#/obra/${project.slug}`);
             
-            // Project page should load
+            await expect(page).toHaveTitle(new RegExp(project.title));
+            const projectView = page.locator('#project-view');
+            await expect(projectView).not.toHaveAttribute('hidden');
+            await expect(projectView.locator('.project-page-title')).toContainText(project.title);
+        });
+    }
+
+    for (const project of proyectoProjects) {
+        test(`quick-view opens for proyecto ${project.title}`, async ({ page }) => {
+            await page.goto(BASE_URL);
+            await page.locator(project.section).scrollIntoViewIfNeeded();
+            
+            await page.locator(`.project-card[data-slug="${project.slug}"]`).click();
+            
+            const quickView = page.locator('#quick-view');
+            await expect(quickView).not.toHaveAttribute('hidden');
+            
+            await expect(quickView.locator('.quick-view-title')).toContainText(project.title);
+            await expect(quickView.locator('.quick-view-image')).toBeVisible();
+            await expect(quickView.locator('.quick-view-full')).toContainText('Ver proyecto completo');
+            
+            await page.keyboard.press('Escape');
+            await expect(quickView).toHaveAttribute('hidden');
+        });
+
+        test(`navigates to full proyecto page for ${project.slug}`, async ({ page }) => {
+            await page.goto(BASE_URL);
+            await page.locator(project.section).scrollIntoViewIfNeeded();
+            
+            await page.locator(`.project-card[data-slug="${project.slug}"]`).click();
+            await page.locator('.quick-view-full').click();
+            
+            await expect(page).toHaveURL(`${BASE_URL}#/proyecto/${project.slug}`);
+            await expect(page).toHaveTitle(new RegExp(project.title));
+            
+            const projectView = page.locator('#project-view');
+            await expect(projectView).not.toHaveAttribute('hidden');
+            await expect(projectView.locator('.project-page-title')).toContainText(project.title);
+            
+            await expect(projectView.locator('.project-gallery').first()).toBeVisible();
+            
+            await expect(page.locator('header')).toHaveAttribute('hidden');
+            await expect(page.locator('#proyectos')).toHaveAttribute('hidden');
+        });
+
+        test(`deep link works for proyecto ${project.slug}`, async ({ page }) => {
+            await page.goto(`${BASE_URL}#/proyecto/${project.slug}`);
+            
             await expect(page).toHaveTitle(new RegExp(project.title));
             const projectView = page.locator('#project-view');
             await expect(projectView).not.toHaveAttribute('hidden');
@@ -102,58 +137,49 @@ test.describe('Ángeles Arquitectura - Desktop', () => {
 
     test('browser back button works', async ({ page }) => {
         await page.goto(BASE_URL);
-        await page.locator('#obras').scrollIntoViewIfNeeded();
+        await page.locator('#proyectos').scrollIntoViewIfNeeded();
         
-        // Go to a project
         await page.locator('.project-card[data-slug="fachada-02"]').click();
         await page.locator('.quick-view-full').click();
-        await expect(page).toHaveURL(/\/obra\/fachada-02/);
+        await expect(page).toHaveURL(/\/proyecto\/fachada-02/);
         
-        // Go back
         await page.goBack();
         await expect(page).toHaveURL(BASE_URL);
         await expect(page.locator('header')).not.toHaveAttribute('hidden');
-        await expect(page.locator('#obras')).toBeVisible();
+        await expect(page.locator('#proyectos')).toBeVisible();
     });
 
     test('volver a obras link works', async ({ page }) => {
-        await page.goto(`${BASE_URL}#/obra/cocina`);
+        await page.goto(`${BASE_URL}#/obra/bano`);
         
-        // Click back link
-        await page.locator('.project-back').click();
+        await page.locator('#project-view .project-back').click();
         await expect(page).toHaveURL(`${BASE_URL}#obras`);
         await expect(page.locator('#obras')).toBeVisible();
     });
 
     test('lightbox opens from project gallery', async ({ page }) => {
-        await page.goto(`${BASE_URL}#/obra/fachada-03`);
+        await page.goto(`${BASE_URL}#/proyecto/fachada-03`);
         
-        // Click first gallery item
-        await page.locator('.gallery-item').first().click();
+        await page.locator('#project-view .gallery-item').first().click();
         
-        // Lightbox should open
         const lightbox = page.locator('#lightbox');
         await expect(lightbox).not.toHaveAttribute('hidden');
         await expect(lightbox.locator('.lightbox-stage img, .lightbox-stage video')).toBeVisible();
         
-        // Close with Esc
         await page.keyboard.press('Escape');
         await expect(lightbox).toHaveAttribute('hidden');
     });
 
-    test('Angie photo appears only in correct sections', async ({ page }) => {
+    test('Angie photo appears in Sobre mí and not in contact', async ({ page }) => {
         await page.goto(BASE_URL);
         
-        // Check hero card has photo
-        const heroCardImg = page.locator('.hero-card-img[src="assets/angie-foto.png"]');
-        await expect(heroCardImg).toBeVisible();
+        // Unwoven hero uses text-only greeting card (no photo)
+        await expect(page.locator('.hero-card-img')).toHaveCount(0);
         
-        // Check Sobre mí has photo
         await page.locator('#sobre-mi').scrollIntoViewIfNeeded();
         const sobreMiImg = page.locator('.sobre-mi-image[src="assets/angie-foto.png"]');
         await expect(sobreMiImg).toBeVisible();
         
-        // Check contact section does NOT have photo
         await page.locator('#contacto').scrollIntoViewIfNeeded();
         const contactImg = page.locator('.contacto-image img[src="assets/angie-foto.png"]');
         await expect(contactImg).toHaveCount(0);
@@ -167,6 +193,7 @@ test.describe('Ángeles Arquitectura - Mobile', () => {
         await page.goto(BASE_URL);
         await expect(page).toHaveTitle(/Ángeles Arquitectura/);
         await expect(page.locator('#hero')).toBeVisible();
+        await expect(page.locator('#unwoven-stage')).toBeVisible();
     });
 
     test('mobile quick-view works', async ({ page }) => {
@@ -181,18 +208,18 @@ test.describe('Ángeles Arquitectura - Mobile', () => {
     });
 
     test('mobile project page works', async ({ page }) => {
-        await page.goto(`${BASE_URL}#/obra/cocina`);
+        await page.goto(`${BASE_URL}#/proyecto/cocina`);
         
         const projectView = page.locator('#project-view');
         await expect(projectView).not.toHaveAttribute('hidden');
         await expect(projectView.locator('.project-page-title')).toBeVisible();
-        await expect(projectView.locator('.project-gallery')).toBeVisible();
+        await expect(projectView.locator('.project-gallery').first()).toBeVisible();
     });
 
     test('mobile lightbox works', async ({ page }) => {
-        await page.goto(`${BASE_URL}#/obra/dormitorios`);
+        await page.goto(`${BASE_URL}#/proyecto/dormitorios`);
         
-        await page.locator('.gallery-item').first().click();
+        await page.locator('#project-view .gallery-item').first().click();
         
         const lightbox = page.locator('#lightbox');
         await expect(lightbox).not.toHaveAttribute('hidden');
@@ -214,7 +241,7 @@ test.describe('Cover Images Quality', () => {
             'assets/obras/fachada2.jpg',
             'assets/obras/fachada3-b.jpg',
             'assets/obras/dormitorio-2.jpg',
-            'assets/obras/bano-3.jpg',
+            'assets/obras/bano-foto-2.jpg',
             'assets/obras/cocina-2.jpg'
         ];
         

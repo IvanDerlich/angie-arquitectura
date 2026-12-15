@@ -2,6 +2,16 @@ const { test, expect } = require('@playwright/test');
 
 const BASE_URL = process.env.BASE_URL || 'http://localhost:8080';
 
+const activityNames = [
+  'Reorganización del espacio',
+  'Diseño de mobiliario',
+  'Dirección de obra',
+  'Cómputo de materiales',
+  'Proyecto',
+  'Remodelaciones',
+  'Amoblamiento'
+];
+
 test.describe('Activities Section', () => {
   test('actividades section is visible on main page', async ({ page }) => {
     await page.goto(BASE_URL);
@@ -21,38 +31,33 @@ test.describe('Activities Section', () => {
     await expect(navLink).toContainText('Qué hago');
   });
 
-  test('shows 4 activity cards with real service names', async ({ page }) => {
+  test('shows activity cards with real service names', async ({ page }) => {
     await page.goto(BASE_URL);
     
     const activityCards = page.locator('.actividad-card');
-    await expect(activityCards).toHaveCount(4);
+    await expect(activityCards).toHaveCount(activityNames.length);
     
-    // Check for real service names
-    await expect(page.locator('.actividad-title')).toHaveText([
-      'Proyecto',
-      'Dirección de obra',
-      'Remodelaciones',
-      'Amoblamiento'
-    ]);
+    await expect(page.locator('.actividad-title')).toHaveText(activityNames);
   });
 
   test('activity cards have numbered icons', async ({ page }) => {
     await page.goto(BASE_URL);
     
     const icons = page.locator('.actividad-icon');
-    await expect(icons).toHaveCount(4);
+    await expect(icons).toHaveCount(activityNames.length);
     
-    await expect(icons.first()).toContainText('1');
-    await expect(icons.nth(1)).toContainText('2');
-    await expect(icons.nth(2)).toContainText('3');
-    await expect(icons.nth(3)).toContainText('4');
+    for (let i = 0; i < activityNames.length; i++) {
+      await expect(icons.nth(i)).toContainText(String(i + 1));
+    }
   });
 
-  test('activity card shows placeholder for works', async ({ page }) => {
+  test('bathroom-linked activity card shows real related work', async ({ page }) => {
     await page.goto(BASE_URL);
     
     const firstCard = page.locator('.actividad-card').first();
-    await expect(firstCard).toContainText('[REEMPLAZAR: obras donde la aplicó]');
+    await expect(firstCard).toContainText('Aplicada en');
+    await expect(firstCard).toContainText('Remodelación de sanitario');
+    await expect(firstCard).not.toContainText('[REEMPLAZAR: obras donde la aplicó]');
   });
 
   test('clicking activity card navigates to activity detail page', async ({ page }) => {
@@ -62,24 +67,20 @@ test.describe('Activities Section', () => {
     await firstCard.click();
     await page.waitForTimeout(500);
     
-    // Should navigate to #/actividad/proyecto
-    await expect(page).toHaveURL(/.*#\/actividad\/proyecto/);
+    await expect(page).toHaveURL(/.*#\/actividad\/reorganizacion-espacio/);
   });
 
   test('activity detail page renders correctly', async ({ page }) => {
     await page.goto(`${BASE_URL}#/actividad/proyecto`);
     await page.waitForTimeout(500);
     
-    // Activity view should be visible
     const activityView = page.locator('#activity-view');
     await expect(activityView).not.toHaveAttribute('hidden');
     
-    // Should show activity title
     const title = page.locator('.activity-page-title');
     await expect(title).toBeVisible();
     await expect(title).toContainText('Proyecto');
     
-    // Should show placeholder for intro
     await expect(page.locator('.activity-view-content')).toContainText('[REEMPLAZAR: intro de Proyecto]');
   });
 
@@ -91,7 +92,6 @@ test.describe('Activities Section', () => {
     await expect(backLink).toBeVisible();
     await expect(backLink).toContainText('Volver a actividades');
     
-    // Navigate directly by evaluating href
     await page.evaluate(() => {
       window.location.hash = '#actividades';
     });
@@ -99,24 +99,23 @@ test.describe('Activities Section', () => {
     
     await expect(page).toHaveURL(/.*#actividades/);
     
-    // Verify actividades section is visible
     const activitiesSection = page.locator('#actividades');
     await expect(activitiesSection).toBeVisible();
   });
 
-  test('project page shows activities section with placeholder', async ({ page }) => {
+  test('bathroom project page shows real activities', async ({ page }) => {
     await page.goto(`${BASE_URL}#/obra/bano`);
     await page.waitForTimeout(500);
     
-    // Should show activities section
-    const activitiesSection = page.locator('.project-activities');
+    const activitiesSection = page.locator('#project-view .project-activities');
     await expect(activitiesSection).toBeVisible();
     
     const heading = activitiesSection.locator('h3');
     await expect(heading).toContainText('Actividades en este trabajo');
     
-    // Should show placeholder
-    await expect(activitiesSection).toContainText('[REEMPLAZAR: actividades de este trabajo]');
+    await expect(activitiesSection).toContainText('Cómputo de materiales');
+    await expect(activitiesSection).toContainText('M2 cerámicos, bocas, tomas, puntos. Litros de pintura. M³ de mezcla para revoque texturado.');
+    await expect(activitiesSection).not.toContainText('[REEMPLAZAR: actividades de este trabajo]');
   });
 
   test('actividades section has no horizontal overflow on mobile', async ({ page }) => {
@@ -126,7 +125,6 @@ test.describe('Activities Section', () => {
     const activitiesSection = page.locator('#actividades');
     await expect(activitiesSection).toBeVisible();
     
-    // Check no horizontal overflow
     const bodyWidth = await page.evaluate(() => document.body.scrollWidth);
     expect(bodyWidth).toBeLessThanOrEqual(390);
   });
@@ -138,7 +136,6 @@ test.describe('Activities Section', () => {
     const activitiesSection = page.locator('#actividades');
     await expect(activitiesSection).toBeVisible();
     
-    // Check no horizontal overflow
     const bodyWidth = await page.evaluate(() => document.body.scrollWidth);
     expect(bodyWidth).toBeLessThanOrEqual(1280);
   });
@@ -153,7 +150,15 @@ test.describe('Activities Section', () => {
   });
 
   test('all activity detail routes work', async ({ page }) => {
-    const activities = ['proyecto', 'direccion-de-obra', 'remodelaciones', 'amoblamiento'];
+    const activities = [
+      'reorganizacion-espacio',
+      'diseno-mobiliario',
+      'direccion-de-obra',
+      'computo-materiales',
+      'proyecto',
+      'remodelaciones',
+      'amoblamiento'
+    ];
     
     for (const slug of activities) {
       await page.goto(`${BASE_URL}#/actividad/${slug}`);
@@ -171,34 +176,26 @@ test.describe('Activities Section', () => {
     await page.goto(`${BASE_URL}#/actividad/nonexistent`);
     await page.waitForTimeout(500);
     
-    // Should redirect to home (either / or #)
     const url = page.url();
     expect(url === BASE_URL + '/' || url === BASE_URL + '/#' || url === BASE_URL + '#').toBeTruthy();
   });
 
   test('join table text is defined once and appears on both activity and work pages', async ({ page }) => {
-    // This test verifies that the workActivities join table text is not duplicated
-    // First, fetch the script.js and verify workActivities structure
-    const scriptResponse = await page.goto('https://ivanderlich.github.io/angie-arquitectura/script.js');
+    const scriptResponse = await page.goto(`${BASE_URL}/script.js`);
     const scriptContent = await scriptResponse.text();
     
-    // Check that workActivities exists (with or without whitespace)
     const hasWorkActivities = scriptContent.includes('workActivities') && 
                                (scriptContent.includes('workActivities = [') || 
                                 scriptContent.includes('workActivities=['));
     expect(hasWorkActivities).toBeTruthy();
     
-    // Check for placeholder text pattern in comments
     const hasPlaceholderPattern = scriptContent.includes('[REEMPLAZAR') && 
                                    (scriptContent.includes('obra') || scriptContent.includes('trabajo'));
     expect(hasPlaceholderPattern).toBeTruthy();
     
-    // Verify the text field structure (should not have duplicated text in activities or projects)
-    // The text should only appear in workActivities entries
     const activitiesDataMatch = scriptContent.match(/activitiesData\s*=\s*\{[\s\S]*?\};/);
     expect(activitiesDataMatch).toBeTruthy();
     
-    // Activities should have name and intro, not workSlugs or text
     const activitiesText = activitiesDataMatch[0];
     expect(activitiesText).not.toContain('workSlugs');
     expect(activitiesText).toContain('name');
