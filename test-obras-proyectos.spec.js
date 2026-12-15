@@ -224,14 +224,43 @@ test.describe('Obras and Proyectos Sections', () => {
   test('should have correct section numbering', async ({ page }) => {
     await page.goto(BASE_URL);
     
-    // Check section labels
-    await expect(page.locator('#obras .section-label')).toContainText('01');
-    await expect(page.locator('#proyectos .section-label')).toContainText('02');
-    await expect(page.locator('#actividades .section-label')).toContainText('03');
-    await expect(page.locator('#sobre-mi .section-label')).toContainText('04');
+    // Sobre mí is first content section; Unwoven hero follows; then master order
+    await expect(page.locator('#sobre-mi .section-label')).toContainText('01');
+    await expect(page.locator('#obras .section-label')).toContainText('02');
+    await expect(page.locator('#proyectos .section-label')).toContainText('03');
+    await expect(page.locator('#actividades .section-label')).toContainText('04');
     await expect(page.locator('#servicios .section-label')).toContainText('05');
     await expect(page.locator('.precios .section-label')).toContainText('06');
     await expect(page.locator('.contacto .section-label')).toContainText('07');
+  });
+
+  test('Sobre mí is first section with photo name overlay before Unwoven hero', async ({ page }) => {
+    await page.goto(BASE_URL);
+
+    const order = await page.evaluate(() => {
+      const sections = [...document.querySelectorAll('main section, body > section')].map((el) => el.id);
+      const sobre = document.querySelector('#sobre-mi');
+      const hero = document.querySelector('#hero');
+      return {
+        sections,
+        sobreBeforeHero: !!(sobre && hero && (sobre.compareDocumentPosition(hero) & Node.DOCUMENT_POSITION_FOLLOWING)),
+        firstIsSobre: document.querySelector('body > section')?.id === 'sobre-mi',
+        heroFollowsSobre: sobre?.nextElementSibling?.id === 'hero',
+      };
+    });
+    expect(order.firstIsSobre).toBe(true);
+    expect(order.heroFollowsSobre).toBe(true);
+    expect(order.sobreBeforeHero).toBe(true);
+
+    await expect(page.locator('.sobre-mi-badge')).toHaveCount(0);
+    await expect(page.locator('.sobre-mi-photo-name')).toHaveText(/ANGIE SERRANO SQUADRITO/);
+    await expect(page.locator('.sobre-mi-photo-role-text')).toHaveText(/ARQUITECTA/);
+    await expect(page.locator('.logo')).toHaveAttribute('href', '#sobre-mi');
+
+    const navHrefs = await page.locator('#nav .nav-link').evaluateAll((els) =>
+      els.map((el) => el.getAttribute('href'))
+    );
+    expect(navHrefs[0]).toBe('#sobre-mi');
   });
 
   test('should show only ONE photo of Angie', async ({ page }) => {

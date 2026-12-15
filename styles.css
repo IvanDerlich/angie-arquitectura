@@ -529,6 +529,8 @@ section {
 /* Sobre Mí Section */
 .sobre-mi {
     background-color: #E8DCCB;
+    /* First content section: keep section spacing below the fixed header */
+    padding-top: calc(100px + 80px);
 }
 
 .sobre-mi-grid {
@@ -540,35 +542,90 @@ section {
 
 .sobre-mi-image-wrapper {
     position: relative;
-}
-
-.sobre-mi-image {
-    width: 100%;
+    overflow: hidden;
+    width: fit-content;
+    max-width: 100%;
+    margin-inline: auto;
     border-radius: 16px;
     box-shadow: 0 8px 32px rgba(47, 74, 99, 0.15);
 }
 
-.sobre-mi-badge {
+.sobre-mi-image {
+    display: block;
+    width: auto;
+    max-width: 100%;
+    height: auto;
+    /* Keep full-length figure + bottom name overlay in the first desktop view */
+    max-height: calc(100vh - 200px);
+    object-fit: contain;
+    object-position: top center;
+    border-radius: 0;
+    box-shadow: none;
+}
+
+.sobre-mi-photo-overlay {
     position: absolute;
-    bottom: 24px;
-    left: 24px;
-    background-color: white;
-    padding: 16px 20px;
-    border-radius: 12px;
-    box-shadow: 0 4px 16px rgba(47, 74, 99, 0.1);
+    left: 0;
+    right: 0;
+    bottom: 7%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 0 4%;
+    pointer-events: none;
+    text-align: center;
+    background: none;
+    border: none;
+    box-shadow: none;
 }
 
-.sobre-mi-badge-name {
-    font-size: 16px;
+.sobre-mi-photo-name {
+    margin: 0;
+    width: 100%;
+    max-width: 100%;
+    font-family: inherit;
+    font-size: clamp(1.05rem, 4.2vw, 1.85rem);
     font-weight: 600;
-    color: #2F4A63;
-    margin-bottom: 4px;
+    letter-spacing: 0.06em;
+    line-height: 1.05;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.96);
+    text-shadow:
+        0 0 2px rgba(47, 74, 99, 0.7),
+        0 1px 3px rgba(47, 74, 99, 0.55),
+        0 0 14px rgba(47, 74, 99, 0.35);
+    -webkit-text-stroke: 0.4px rgba(47, 74, 99, 0.35);
 }
 
-.sobre-mi-badge-title {
-    font-size: 13px;
-    color: #2F4A63;
-    opacity: 0.7;
+.sobre-mi-photo-role {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    width: 100%;
+    margin: 10px 0 0;
+}
+
+.sobre-mi-photo-role-line {
+    flex: 1 1 auto;
+    max-width: 72px;
+    height: 1px;
+    background: rgba(255, 255, 255, 0.78);
+    box-shadow: 0 0 1px rgba(47, 74, 99, 0.35);
+}
+
+.sobre-mi-photo-role-text {
+    flex: 0 0 auto;
+    font-family: inherit;
+    font-size: clamp(0.72rem, 1.5vw, 0.92rem);
+    font-weight: 500;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.92);
+    text-shadow:
+        0 0 1px rgba(47, 74, 99, 0.5),
+        0 1px 2px rgba(47, 74, 99, 0.4);
 }
 
 .sobre-mi-content {
@@ -980,6 +1037,10 @@ section {
         gap: 48px;
     }
 
+    .sobre-mi-content {
+        max-width: none;
+    }
+
     .projects-grid {
         grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
     }
@@ -1023,6 +1084,25 @@ section {
 
     .section-title {
         font-size: 28px;
+        /* Keep headings clear of the floating WhatsApp button */
+        padding-right: 72px;
+    }
+
+    .section-label {
+        padding-right: 72px;
+    }
+
+    .sobre-mi {
+        padding-top: calc(60px + 80px);
+    }
+
+    .sobre-mi .container {
+        padding-left: 20px;
+        padding-right: 20px;
+    }
+
+    .sobre-mi-photo-name {
+        font-size: clamp(1.05rem, 7.2vw, 1.55rem);
     }
 
     .hero-buttons {
@@ -1085,12 +1165,18 @@ section {
         padding: 0 16px;
     }
 
+    .sobre-mi .container {
+        padding-left: 16px;
+        padding-right: 16px;
+    }
+
     .hero-title {
         font-size: 32px;
     }
 
     .section-title {
         font-size: 24px;
+        padding-right: 72px;
     }
 
     .contacto-form-wrapper {
