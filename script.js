@@ -132,7 +132,7 @@ const activitiesData = {
     'computo-materiales': {
         slug: 'computo-materiales',
         name: 'Cómputo de materiales',
-        intro: 'M2 cerámicos, bocas, tomas, puntos. Litros de pintura. Mezcla para revoque fino.'
+        intro: 'M2 cerámicos, bocas, tomas, puntos. Litros de pintura. M³ de mezcla para revoque texturado.'
     },
     'proyecto': {
         slug: 'proyecto',
