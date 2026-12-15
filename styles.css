@@ -543,14 +543,20 @@ section {
 .sobre-mi-image-wrapper {
     position: relative;
     overflow: hidden;
+    width: fit-content;
+    max-width: 100%;
+    margin-inline: auto;
     border-radius: 16px;
     box-shadow: 0 8px 32px rgba(47, 74, 99, 0.15);
 }
 
 .sobre-mi-image {
     display: block;
-    width: 100%;
+    width: auto;
+    max-width: 100%;
     height: auto;
+    /* Keep full-length figure + bottom name overlay in the first desktop view */
+    max-height: calc(100vh - 200px);
     object-fit: contain;
     object-position: top center;
     border-radius: 0;
@@ -579,17 +585,17 @@ section {
     width: 100%;
     max-width: 100%;
     font-family: inherit;
-    font-size: clamp(1.15rem, 3.6vw, 2.35rem);
+    font-size: clamp(1.05rem, 4.2vw, 1.85rem);
     font-weight: 600;
     letter-spacing: 0.06em;
     line-height: 1.05;
     text-transform: uppercase;
-    color: rgba(255, 255, 255, 0.94);
+    color: rgba(255, 255, 255, 0.96);
     text-shadow:
-        0 0 1px rgba(47, 74, 99, 0.55),
-        0 1px 2px rgba(47, 74, 99, 0.45),
-        0 0 12px rgba(47, 74, 99, 0.25);
-    -webkit-text-stroke: 0.35px rgba(47, 74, 99, 0.28);
+        0 0 2px rgba(47, 74, 99, 0.7),
+        0 1px 3px rgba(47, 74, 99, 0.55),
+        0 0 14px rgba(47, 74, 99, 0.35);
+    -webkit-text-stroke: 0.4px rgba(47, 74, 99, 0.35);
 }
 
 .sobre-mi-photo-role {
