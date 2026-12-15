@@ -241,9 +241,10 @@ test.describe('Obras and Proyectos Sections', () => {
     const angiePhotos = page.locator('img[src*="angie-foto.png"]');
     await expect(angiePhotos).toHaveCount(1);
     
-    // Should be in Sobre mí section
-    const sobreMiPhoto = page.locator('#sobre-mi img[src*="angie-foto.png"]');
-    await expect(sobreMiPhoto).toBeVisible();
+    // Should be in the hero (moved out of Sobre mí to avoid duplication)
+    const heroPhoto = page.locator('#hero img[src*="angie-foto.png"]');
+    await expect(heroPhoto).toBeVisible();
+    await expect(page.locator('#sobre-mi img[src*="angie-foto.png"]')).toHaveCount(0);
   });
 
   test('mobile: should show both sections in mobile nav', async ({ page }) => {

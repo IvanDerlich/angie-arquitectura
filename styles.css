@@ -130,23 +130,104 @@ a {
     align-items: center;
     padding-top: 80px;
     overflow: hidden;
+    background:
+        radial-gradient(ellipse at 18% 20%, rgba(127, 167, 201, 0.22), transparent 52%),
+        radial-gradient(ellipse at 88% 78%, rgba(201, 169, 140, 0.28), transparent 48%),
+        #F8F6F2;
 }
 
 .hero-bg {
+    display: none;
+}
+
+.hero-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(280px, 420px);
+    grid-template-areas: "content photo";
+    gap: clamp(32px, 5vw, 72px);
+    align-items: center;
+    width: 100%;
+    min-height: calc(100vh - 100px);
+    padding: 32px 0 48px;
+}
+
+.hero-photo-card {
+    grid-area: photo;
+    position: relative;
+    width: 100%;
+    max-width: 420px;
+    margin-left: auto;
+    aspect-ratio: 403 / 671;
+    max-height: calc(100vh - 120px);
+    border-radius: 24px;
+    overflow: hidden;
+    box-shadow: 0 16px 48px rgba(47, 74, 99, 0.18);
+    background: #E8DCCB;
+}
+
+.hero-photo {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center top;
+}
+
+.hero-photo-overlay {
     position: absolute;
-    top: 0;
     left: 0;
     right: 0;
     bottom: 0;
-    background: linear-gradient(135deg, #E8DCCB 0%, #C9A98C 50%, #7FA7C9 100%);
-    opacity: 0.3;
+    padding: 56px 22px 28px;
+    text-align: center;
+    background: linear-gradient(to top, rgba(47, 74, 99, 0.58) 0%, rgba(47, 74, 99, 0.18) 55%, transparent 100%);
+    pointer-events: none;
+}
+
+.hero-photo-name {
+    margin: 0;
+    color: #ffffff;
+    font-size: clamp(15px, 1.35vw, 20px);
+    font-weight: 300;
+    letter-spacing: 0.16em;
+    line-height: 1.25;
+    text-transform: uppercase;
+    text-shadow:
+        0 0 1px rgba(47, 74, 99, 0.85),
+        0 1px 2px rgba(0, 0, 0, 0.35);
+}
+
+.hero-photo-role {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    margin: 12px 0 0;
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 400;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+}
+
+.hero-photo-role-text {
+    flex: 0 0 auto;
+}
+
+.hero-photo-role-line {
+    display: block;
+    width: 42px;
+    height: 1px;
+    background: rgba(255, 255, 255, 0.9);
 }
 
 .hero-content {
+    grid-area: content;
     position: relative;
     z-index: 1;
-    max-width: 800px;
-    padding: 60px 0;
+    max-width: 640px;
+    padding: 12px 0;
 }
 
 .hero-subtitle {
@@ -538,6 +619,10 @@ section {
     align-items: center;
 }
 
+.sobre-mi-grid--text-only {
+    grid-template-columns: 1fr;
+}
+
 .sobre-mi-image-wrapper {
     position: relative;
 }
@@ -572,7 +657,11 @@ section {
 }
 
 .sobre-mi-content {
-    max-width: 540px;
+    max-width: 720px;
+}
+
+.sobre-mi-grid--text-only .sobre-mi-content {
+    max-width: 760px;
 }
 
 .sobre-mi-text {
@@ -1558,44 +1647,53 @@ section {
     }
 }
 
-/* Mobile hero stacking - text first, canvas below */
+/* Mobile: tall rounded photo card first, then copy */
 @media (max-width: 768px) {
     .hero {
-        display: flex !important;
-        flex-direction: column;
-        grid-template-columns: unset !important;
         min-height: auto;
-        padding-top: 80px;
+        padding-top: 88px;
+        align-items: stretch;
     }
-    
-    .hero .container {
+
+    .hero-layout {
+        display: flex;
+        flex-direction: column;
+        gap: 28px;
+        min-height: 0;
+        padding: 12px 0 40px;
+    }
+
+    .hero-photo-card {
         width: 100%;
-        order: 1;
+        max-width: none;
+        margin: 0;
+        max-height: none;
+        aspect-ratio: 403 / 671;
+        border-radius: 22px;
     }
-    
-    .hero-canvas-container {
-        width: 100% !important;
-        height: 55vh !important;
-        order: 2;
-        position: relative !important;
-    }
-    
-    .hero-canvas-container canvas {
-        width: 100% !important;
-        height: 100% !important;
-    }
-    
+
     .hero-content {
         max-width: 100%;
-        padding: 40px 0 32px;
+        padding: 8px 0 0;
     }
-    
+
     .hero-title {
         font-size: 36px;
         line-height: 1.2;
     }
-    
+
     .hero-card {
         max-width: 100%;
+    }
+
+    .hero-photo-name {
+        font-size: 15px;
+        letter-spacing: 0.14em;
+    }
+
+    .sobre-mi-grid,
+    .sobre-mi-grid--text-only {
+        grid-template-columns: 1fr;
+        gap: 40px;
     }
 }
