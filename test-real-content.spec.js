@@ -164,7 +164,7 @@ test.describe('Real Content Verification', () => {
         await expect(copy.locator('a[href="https://roldar.com"]')).toHaveAttribute('rel', 'noopener');
         await expect(copy.locator('a[href="https://roldar.com"]')).toHaveAttribute('target', '_blank');
 
-        await expect(credit).toHaveText('Diseño web: Ivan Derlich · Roldar');
+        await expect(credit).toHaveText('Diseño y desarrollo web: Ivan Derlich · Roldar');
         await expect(credit).not.toContainText('Clément');
         await expect(credit).not.toContainText('Grellier');
         await expect(credit).not.toContainText('Unwoven');
