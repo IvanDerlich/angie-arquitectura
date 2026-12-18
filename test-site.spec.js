@@ -3,13 +3,13 @@ const { test, expect } = require('@playwright/test');
 const BASE_URL = process.env.BASE_URL || 'http://localhost:8080/';
 
 const obraProjects = [
-    { slug: 'bano', title: 'Remodelación de sanitario', section: '#obras' }
+    { slug: 'bano', title: 'Interiorismo - Sanitario', section: '#obras' }
 ];
 
 const proyectoProjects = [
-    { slug: 'fachada-01', title: 'Rediseño de fachada 01', section: '#proyectos' },
-    { slug: 'fachada-02', title: 'Rediseño de fachada 02', section: '#proyectos' },
-    { slug: 'fachada-03', title: 'Rediseño de fachada 03', section: '#proyectos' },
+    { slug: 'fachada-01', title: 'Puesta en Valor . Fachada 01', section: '#proyectos' },
+    { slug: 'fachada-02', title: 'Puesta en Valor . Fachada 02', section: '#proyectos' },
+    { slug: 'fachada-03', title: 'Puesta en Valor . Fachada 03', section: '#proyectos' },
     { slug: 'dormitorios', title: 'Diseño de dormitorios', section: '#proyectos' },
     { slug: 'cocina', title: 'Amoblamiento de cocina', section: '#proyectos' }
 ];
@@ -71,7 +71,7 @@ test.describe('Ángeles Arquitectura - Desktop', () => {
             await expect(projectView).not.toHaveAttribute('hidden');
             await expect(projectView.locator('.project-page-title')).toContainText(project.title);
             
-            await expect(projectView.locator('.project-gallery').first()).toBeVisible();
+            await expect(projectView.locator('#gallery-viewer-main')).toBeVisible();
             
             await expect(page.locator('header')).toHaveAttribute('hidden');
             await expect(page.locator('#obras')).toHaveAttribute('hidden');
@@ -119,7 +119,7 @@ test.describe('Ángeles Arquitectura - Desktop', () => {
             await expect(projectView).not.toHaveAttribute('hidden');
             await expect(projectView.locator('.project-page-title')).toContainText(project.title);
             
-            await expect(projectView.locator('.project-gallery').first()).toBeVisible();
+            await expect(projectView.locator('#gallery-viewer-main')).toBeVisible();
             
             await expect(page.locator('header')).toHaveAttribute('hidden');
             await expect(page.locator('#proyectos')).toHaveAttribute('hidden');
@@ -160,11 +160,12 @@ test.describe('Ángeles Arquitectura - Desktop', () => {
     test('lightbox opens from project gallery', async ({ page }) => {
         await page.goto(`${BASE_URL}#/proyecto/fachada-03`);
         
-        await page.locator('#project-view .gallery-item').first().click();
+        await page.locator('#gallery-viewer-main .gallery-viewer-stage').click();
         
         const lightbox = page.locator('#lightbox');
         await expect(lightbox).not.toHaveAttribute('hidden');
         await expect(lightbox.locator('.lightbox-stage img, .lightbox-stage video')).toBeVisible();
+        await expect(lightbox.locator('.lightbox-next')).toHaveText('>');
         
         await page.keyboard.press('Escape');
         await expect(lightbox).toHaveAttribute('hidden');
@@ -177,11 +178,12 @@ test.describe('Ángeles Arquitectura - Desktop', () => {
         await expect(page.locator('.hero-card-img')).toHaveCount(0);
         
         await page.locator('#sobre-mi').scrollIntoViewIfNeeded();
-        const sobreMiImg = page.locator('.sobre-mi-image[src="assets/angie-foto.png"]');
+        const sobreMiImg = page.locator('.sobre-mi-image[src="assets/angie-sobre-mi.jpg"]');
         await expect(sobreMiImg).toBeVisible();
+        await expect(page.locator('.sobre-mi-photo-overlay')).toHaveCount(0);
         
         await page.locator('#contacto').scrollIntoViewIfNeeded();
-        const contactImg = page.locator('.contacto-image img[src="assets/angie-foto.png"]');
+        const contactImg = page.locator('.contacto-image img[src*="angie"]');
         await expect(contactImg).toHaveCount(0);
     });
 });
@@ -213,13 +215,13 @@ test.describe('Ángeles Arquitectura - Mobile', () => {
         const projectView = page.locator('#project-view');
         await expect(projectView).not.toHaveAttribute('hidden');
         await expect(projectView.locator('.project-page-title')).toBeVisible();
-        await expect(projectView.locator('.project-gallery').first()).toBeVisible();
+        await expect(projectView.locator('#gallery-viewer-main')).toBeVisible();
     });
 
     test('mobile lightbox works', async ({ page }) => {
         await page.goto(`${BASE_URL}#/proyecto/dormitorios`);
         
-        await page.locator('#project-view .gallery-item').first().click();
+        await page.locator('#gallery-viewer-main .gallery-viewer-stage').click();
         
         const lightbox = page.locator('#lightbox');
         await expect(lightbox).not.toHaveAttribute('hidden');

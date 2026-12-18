@@ -22,6 +22,7 @@ test.describe('Real Content Verification', () => {
         
         const sobreMiText = page.locator('.sobre-mi-text');
         await expect(sobreMiText).toContainText('Universidad de Mendoza (UM)');
+        await expect(sobreMiText).toContainText('atención virtual a distancia');
         
         // Should not mention graduation year
         await expect(sobreMiText).not.toContainText(/\d{4}/);

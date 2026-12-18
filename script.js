@@ -514,60 +514,89 @@ document.querySelectorAll('.project-card').forEach(card => {
         projectView.hidden = false;
         document.title = `${project.title} | Ángeles Arquitectura`;
         
-        // Build project page content
-        const galleryHTML = project.gallery.map((src, idx) => {
-            const isVideo = /\.mp4$/i.test(src);
-            if (isVideo) {
-                const posterSrc = src.replace('.mp4', '-poster.jpg');
-                return `
-                    <button type="button" class="gallery-item" data-idx="${idx}">
-                        <video src="${src}" poster="${posterSrc}" class="gallery-thumbnail"></video>
-                        <div class="gallery-play-icon">▶</div>
-                    </button>
-                `;
-            } else {
-                return `
-                    <button type="button" class="gallery-item" data-idx="${idx}">
-                        <img src="${src}" alt="${project.title}" class="gallery-thumbnail">
-                    </button>
-                `;
-            }
-        }).join('');
-        
+        const buildGalleryViewer = (gallery, viewerId, titleLabel) => {
+            const multi = gallery.length > 1;
+            return `
+                <div class="gallery-viewer" id="${viewerId}" data-title="${titleLabel.replace(/"/g, '&quot;')}">
+                    <button type="button" class="gallery-viewer-nav gallery-viewer-prev" aria-label="Anterior"${multi ? '' : ' hidden'}>&lt;</button>
+                    <div class="gallery-viewer-stage" role="button" tabindex="0" aria-label="Ampliar imagen"></div>
+                    <button type="button" class="gallery-viewer-nav gallery-viewer-next" aria-label="Siguiente"${multi ? '' : ' hidden'}>&gt;</button>
+                </div>
+                <p class="gallery-viewer-meta" data-viewer-meta="${viewerId}"></p>
+            `;
+        };
+
+        const mountGalleryViewer = (viewerId, gallery, titleLabel) => {
+            const root = document.getElementById(viewerId);
+            if (!root || !gallery.length) return;
+            const stage = root.querySelector('.gallery-viewer-stage');
+            const prevBtn = root.querySelector('.gallery-viewer-prev');
+            const nextBtn = root.querySelector('.gallery-viewer-next');
+            const meta = document.querySelector(`[data-viewer-meta="${viewerId}"]`);
+            let idx = 0;
+
+            const paint = () => {
+                const src = gallery[idx];
+                stage.innerHTML = '';
+                if (/\.mp4$/i.test(src)) {
+                    const video = document.createElement('video');
+                    video.src = src;
+                    video.controls = true;
+                    video.playsInline = true;
+                    video.preload = 'metadata';
+                    video.poster = src.replace('.mp4', '-poster.jpg');
+                    stage.appendChild(video);
+                } else {
+                    const img = document.createElement('img');
+                    img.src = src;
+                    img.alt = `${titleLabel} · ${idx + 1}`;
+                    stage.appendChild(img);
+                }
+                if (meta) {
+                    meta.textContent = gallery.length > 1
+                        ? `${idx + 1} / ${gallery.length}`
+                        : '';
+                }
+            };
+
+            const step = (delta) => {
+                idx = (idx + delta + gallery.length) % gallery.length;
+                paint();
+            };
+
+            prevBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                step(-1);
+            });
+            nextBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                step(1);
+            });
+            const openFull = () => window.openLightbox(gallery, titleLabel, idx);
+            stage.addEventListener('click', openFull);
+            stage.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    openFull();
+                }
+            });
+            paint();
+        };
+
         // Build "Diseño → Resultado real" section if both design and real photos exist
         let designRealHTML = '';
         if (project.design && project.real) {
-            const designItemsHTML = project.design.map((src, idx) => {
-                return `
-                    <button type="button" class="gallery-item design-item" data-idx="${idx}">
-                        <img src="${src}" alt="${project.title} - Diseño" class="gallery-thumbnail">
-                    </button>
-                `;
-            }).join('');
-            
-            const realItemsHTML = project.real.map((src, idx) => {
-                return `
-                    <button type="button" class="gallery-item real-item" data-idx="${idx}">
-                        <img src="${src}" alt="${project.title} - Resultado real" class="gallery-thumbnail">
-                    </button>
-                `;
-            }).join('');
-            
             designRealHTML = `
                 <div class="project-comparison-section">
                     <h2 class="project-section-title">Diseño → Resultado real</h2>
                     <div class="project-comparison-grid">
                         <div class="project-comparison-column">
                             <h3 class="project-comparison-subtitle">Renders del diseño</h3>
-                            <div class="project-gallery">
-                                ${designItemsHTML}
-                            </div>
+                            ${buildGalleryViewer(project.design, 'gallery-viewer-design', `${project.title} - Diseño`)}
                         </div>
                         <div class="project-comparison-column">
                             <h3 class="project-comparison-subtitle">Fotos del resultado</h3>
-                            <div class="project-gallery">
-                                ${realItemsHTML}
-                            </div>
+                            ${buildGalleryViewer(project.real, 'gallery-viewer-real', `${project.title} - Resultado real`)}
                         </div>
                     </div>
                 </div>
@@ -591,9 +620,7 @@ document.querySelectorAll('.project-card').forEach(card => {
             ${designRealHTML}
             <div class="project-gallery-section">
                 <h2 class="project-gallery-title">Galería completa</h2>
-                <div class="project-gallery">
-                    ${galleryHTML}
-                </div>
+                ${buildGalleryViewer(project.gallery, 'gallery-viewer-main', project.title)}
             </div>
             <div class="project-back-link">
                 <a href="${backLink}" class="btn btn-secondary">${backText}</a>
@@ -635,31 +662,13 @@ document.querySelectorAll('.project-card').forEach(card => {
         projectView.querySelector('.project-back').href = backLink;
         projectView.querySelector('.project-back').textContent = `← ${backText}`;
         
-        // Add event listeners for gallery items
+        // Mount single-image viewers (main + comparison columns)
         setTimeout(() => {
-            // Main gallery
-            document.querySelectorAll('.project-gallery .gallery-item:not(.design-item):not(.real-item)').forEach(item => {
-                item.addEventListener('click', () => {
-                    const idx = parseInt(item.dataset.idx);
-                    window.openLightbox(project.gallery, project.title, idx);
-                });
-            });
-            
-            // Design gallery
-            document.querySelectorAll('.project-gallery .gallery-item.design-item').forEach(item => {
-                item.addEventListener('click', () => {
-                    const idx = parseInt(item.dataset.idx);
-                    window.openLightbox(project.design, `${project.title} - Diseño`, idx);
-                });
-            });
-            
-            // Real photos gallery
-            document.querySelectorAll('.project-gallery .gallery-item.real-item').forEach(item => {
-                item.addEventListener('click', () => {
-                    const idx = parseInt(item.dataset.idx);
-                    window.openLightbox(project.real, `${project.title} - Resultado real`, idx);
-                });
-            });
+            mountGalleryViewer('gallery-viewer-main', project.gallery, project.title);
+            if (project.design && project.real) {
+                mountGalleryViewer('gallery-viewer-design', project.design, `${project.title} - Diseño`);
+                mountGalleryViewer('gallery-viewer-real', project.real, `${project.title} - Resultado real`);
+            }
         }, 0);
         
         window.scrollTo(0, 0);

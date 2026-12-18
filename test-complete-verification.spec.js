@@ -15,9 +15,9 @@ const projects = {
     { slug: 'bano', name: 'Transformación de baño', index: 0 }
   ],
   proyectos: [
-    { slug: 'fachada-01', name: 'Rediseño de fachada 01', index: 0 },
-    { slug: 'fachada-02', name: 'Rediseño de fachada 02', index: 1 },
-    { slug: 'fachada-03', name: 'Rediseño de fachada 03', index: 2 },
+    { slug: 'fachada-01', name: 'Puesta en Valor . Fachada 01', index: 0 },
+    { slug: 'fachada-02', name: 'Puesta en Valor . Fachada 02', index: 1 },
+    { slug: 'fachada-03', name: 'Puesta en Valor . Fachada 03', index: 2 },
     { slug: 'dormitorios', name: 'Diseño de dormitorios', index: 3 },
     { slug: 'cocina', name: 'Amoblamiento de cocina', index: 4 }
   ]

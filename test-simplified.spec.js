@@ -54,7 +54,8 @@ test.describe('Ángeles Arquitectura - Simplified', () => {
         
         // Numbered placeholders Angie can fill by item number
         expect(visibleText).toMatch(/\[\d+ · .+\]/);
-        expect(visibleText).toContain('[1 · Intro de la sección Obras — texto de Angie]');
+        expect(visibleText).toContain('[5 · Render o foto de Casa Country]');
+        expect(visibleText).toContain('Reformas y obras ejecutadas con seguimiento técnico');
     });
 
     test('project cards with images have clean covers', async ({ page }) => {
@@ -75,13 +76,14 @@ test.describe('Ángeles Arquitectura - Simplified', () => {
     test('lightbox navigation works from project gallery', async ({ page }) => {
         await page.goto(`${BASE_URL}#/proyecto/fachada-03`);
         
-        await page.locator('#project-view .gallery-item').first().click();
+        await page.locator('#gallery-viewer-main .gallery-viewer-stage').click();
         
         const lightbox = page.locator('#lightbox');
         await expect(lightbox).not.toHaveAttribute('hidden');
         
         const nextBtn = lightbox.locator('.lightbox-next');
         await expect(nextBtn).toBeVisible();
+        await expect(nextBtn).toHaveText('>');
         
         await nextBtn.click();
         await page.waitForTimeout(300);
