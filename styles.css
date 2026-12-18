@@ -478,20 +478,6 @@ section {
     box-shadow: 0 8px 32px rgba(47, 74, 99, 0.12);
 }
 
-.actividad-icon {
-    width: 48px;
-    height: 48px;
-    border-radius: 12px;
-    background-color: #7FA7C9;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: white;
-    font-weight: 600;
-    font-size: 24px;
-    margin-bottom: 20px;
-}
-
 .actividad-title {
     font-size: 24px;
     font-weight: 600;

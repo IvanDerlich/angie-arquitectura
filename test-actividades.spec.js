@@ -40,14 +40,14 @@ test.describe('Activities Section', () => {
     await expect(page.locator('.actividad-title')).toHaveText(activityNames);
   });
 
-  test('activity cards have numbered icons', async ({ page }) => {
+  test('activity cards have no decorative enumeration numbers', async ({ page }) => {
     await page.goto(BASE_URL);
     
-    const icons = page.locator('.actividad-icon');
-    await expect(icons).toHaveCount(activityNames.length);
-    
+    await expect(page.locator('.actividad-icon')).toHaveCount(0);
+    const cards = page.locator('.actividad-card');
+    await expect(cards).toHaveCount(activityNames.length);
     for (let i = 0; i < activityNames.length; i++) {
-      await expect(icons.nth(i)).toContainText(String(i + 1));
+      await expect(cards.nth(i).locator('.actividad-title')).toHaveText(activityNames[i]);
     }
   });
 
