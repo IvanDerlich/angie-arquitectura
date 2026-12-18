@@ -56,7 +56,7 @@ test.describe('Activities Section', () => {
     
     const firstCard = page.locator('.actividad-card').first();
     await expect(firstCard).toContainText('Aplicada en');
-    await expect(firstCard).toContainText('Remodelación de sanitario');
+    await expect(firstCard).toContainText('Interiorismo - Sanitario');
     await expect(firstCard).not.toContainText('[REEMPLAZAR: obras donde la aplicó]');
   });
 

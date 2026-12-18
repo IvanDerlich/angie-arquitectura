@@ -8,7 +8,23 @@ test('verify video poster frames', async ({ page }) => {
   await page.waitForLoadState('networkidle');
   await page.waitForTimeout(1000);
 
-  const videoThumbnail = page.locator('#project-view .project-gallery video.gallery-thumbnail').first();
+  const viewer = page.locator('#gallery-viewer-main');
+  await expect(viewer).toBeVisible();
+
+  // Step through single-image viewer until the gallery video is shown
+  let foundVideo = false;
+  for (let i = 0; i < 8; i++) {
+    const videoCount = await viewer.locator('.gallery-viewer-stage video').count();
+    if (videoCount > 0) {
+      foundVideo = true;
+      break;
+    }
+    await viewer.locator('.gallery-viewer-next').click();
+    await page.waitForTimeout(150);
+  }
+  expect(foundVideo).toBe(true);
+
+  const videoThumbnail = viewer.locator('.gallery-viewer-stage video').first();
   await expect(videoThumbnail).toBeVisible({ timeout: 10000 });
 
   const poster = await videoThumbnail.getAttribute('poster');
@@ -20,8 +36,7 @@ test('verify video poster frames', async ({ page }) => {
   });
   expect(hasValidPoster).toBe(true);
 
-  const videoItem = page.locator('#project-view .project-gallery .gallery-item').filter({ has: page.locator('video') }).first();
-  await videoItem.click();
+  await viewer.locator('.gallery-viewer-stage').click();
   await page.waitForTimeout(500);
 
   const lightboxVideo = page.locator('.lightbox-stage video');

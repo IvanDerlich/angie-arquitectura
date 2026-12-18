@@ -35,8 +35,9 @@ test.describe('Obras and Proyectos Sections', () => {
     const obrasCards = page.locator('#obras .project-card');
     await expect(obrasCards).toHaveCount(2);
     
-    // Verify Baño is present (featured first)
-    await expect(obrasCards.first()).toContainText('Remodelación de sanitario');
+    // Verify Sanitario is present (featured first)
+    await expect(obrasCards.first()).toContainText('Interiorismo - Sanitario');
+    await expect(obrasCards.first()).toContainText('Interiorismo · Ciudad de Mendoza');
     
     // Verify Casa Country is present (marked as En obra)
     await expect(obrasCards.nth(1)).toContainText('Casa Country');
@@ -56,9 +57,9 @@ test.describe('Obras and Proyectos Sections', () => {
     await expect(proyectosCards).toHaveCount(5);
     
     // Verify project titles
-    await expect(proyectosCards.nth(0)).toContainText('Rediseño de fachada 01');
-    await expect(proyectosCards.nth(1)).toContainText('Rediseño de fachada 02');
-    await expect(proyectosCards.nth(2)).toContainText('Rediseño de fachada 03');
+    await expect(proyectosCards.nth(0)).toContainText('Puesta en Valor . Fachada 01');
+    await expect(proyectosCards.nth(1)).toContainText('Puesta en Valor . Fachada 02');
+    await expect(proyectosCards.nth(2)).toContainText('Puesta en Valor . Fachada 03');
     await expect(proyectosCards.nth(3)).toContainText('Diseño de dormitorios');
     await expect(proyectosCards.nth(4)).toContainText('Amoblamiento de cocina');
   });
@@ -66,7 +67,7 @@ test.describe('Obras and Proyectos Sections', () => {
   test('should open quick-view modal on card click', async ({ page }) => {
     await page.goto(BASE_URL);
     
-    // Click Baño card
+    // Click Sanitario card
     await page.locator('#obras .project-card').first().click();
     
     // Quick view should be visible
@@ -74,8 +75,9 @@ test.describe('Obras and Proyectos Sections', () => {
     await expect(quickView).toBeVisible();
     
     // Check content
-    await expect(quickView.locator('.quick-view-title')).toContainText('Remodelación de sanitario');
-    await expect(quickView.locator('.quick-view-category')).toContainText('Remodelación');
+    await expect(quickView.locator('.quick-view-title')).toContainText('Interiorismo - Sanitario');
+    await expect(quickView.locator('.quick-view-category')).toContainText('Interiorismo');
+    await expect(quickView.locator('.quick-view-description')).toContainText('Reforma integral de un baño antiguo');
     
     // Close modal
     await page.locator('.quick-view-close').click();
@@ -85,7 +87,7 @@ test.describe('Obras and Proyectos Sections', () => {
   test('should navigate to Obra detail page from quick-view', async ({ page }) => {
     await page.goto(BASE_URL);
     
-    // Click Baño card
+    // Click Sanitario card
     await page.locator('#obras .project-card').first().click();
     
     // Wait for quick view to be visible
@@ -101,7 +103,7 @@ test.describe('Obras and Proyectos Sections', () => {
     
     // Project view should be visible
     await expect(page.locator('#project-view')).toBeVisible();
-    await expect(page.locator('.project-page-title')).toContainText('Remodelación de sanitario');
+    await expect(page.locator('.project-page-title')).toContainText('Interiorismo - Sanitario');
   });
 
   test('should navigate to Proyecto detail page from quick-view', async ({ page }) => {
@@ -143,12 +145,12 @@ test.describe('Obras and Proyectos Sections', () => {
     await expect(comparisonSection.locator('.project-comparison-subtitle').nth(0)).toContainText('Renders del diseño');
     await expect(comparisonSection.locator('.project-comparison-subtitle').nth(1)).toContainText('Fotos del resultado');
     
-    // Should have gallery items in both columns
-    const designGallery = comparisonSection.locator('.project-comparison-column').nth(0).locator('.gallery-item');
-    const realGallery = comparisonSection.locator('.project-comparison-column').nth(1).locator('.gallery-item');
+    // Each column uses a single-image viewer
+    const designViewer = comparisonSection.locator('#gallery-viewer-design');
+    const realViewer = comparisonSection.locator('#gallery-viewer-real');
     
-    await expect(designGallery.first()).toBeVisible();
-    await expect(realGallery.first()).toBeVisible();
+    await expect(designViewer.locator('.gallery-viewer-stage img, .gallery-viewer-stage video')).toBeVisible();
+    await expect(realViewer.locator('.gallery-viewer-stage img, .gallery-viewer-stage video')).toBeVisible();
   });
 
   test('should NOT show comparison section for render-only projects', async ({ page }) => {
@@ -191,31 +193,41 @@ test.describe('Obras and Proyectos Sections', () => {
     
     // Wait for project view to load
     await expect(page.locator('.project-page-title')).toBeVisible();
-    await page.waitForTimeout(500); // Wait for gallery to render
+    await page.waitForTimeout(500); // Wait for gallery viewer to render
     
-    // Click first gallery item
-    await page.locator('.project-gallery .gallery-item').first().click();
+    // Click current large gallery image to open lightbox
+    await page.locator('#gallery-viewer-main .gallery-viewer-stage').click();
     
-    // Lightbox should be visible
+    // Lightbox should be visible with minimalist arrows
     const lightbox = page.locator('#lightbox');
     await expect(lightbox).toBeVisible();
+    await expect(lightbox.locator('.lightbox-next')).toHaveText('>');
+    await expect(lightbox.locator('.lightbox-prev')).toHaveText('<');
     
     // Close lightbox
     await page.locator('.lightbox-close').click();
     await expect(lightbox).toBeHidden();
   });
 
-  test('should preserve all placeholder brackets', async ({ page }) => {
+  test('should preserve remaining numbered placeholders', async ({ page }) => {
     await page.goto(BASE_URL);
     
     // Check for numbered placeholder brackets in visible text
     const body = await page.locator('body').textContent();
     
-    expect(body).toContain('[1 · Intro de la sección Obras — texto de Angie]');
-    expect(body).toContain('[2 · Descripción de Remodelación de sanitario]');
+    // Items 1, 2, 6–12 are filled; remaining numbered placeholders stay
+    expect(body).toContain('Reformas y obras ejecutadas con seguimiento técnico');
+    expect(body).toContain('Reforma integral de un baño antiguo');
+    expect(body).toContain('Desarrollo de anteproyectos, renders y criterios de intervención');
+    expect(body).toContain('Castelar esq. Pje. E. del Campo (4ta Sección - Mendoza)');
+    expect(body).toContain('4ta Este - Mendoza');
+    expect(body).toContain('Castelar esq. Ramirez (4ta. Sección - Mendoza)');
+    expect(body).not.toContain('[1 · Intro de la sección Obras — texto de Angie]');
+    expect(body).not.toContain('[2 · Descripción de Remodelación de sanitario]');
+    expect(body).not.toContain('[6 · Intro de la sección Proyectos — texto de Angie]');
     expect(body).toContain('[4 · Descripción de Casa Country]');
     expect(body).toContain('[5 · Render o foto de Casa Country]');
-    expect(body).toContain('[6 · Intro de la sección Proyectos — texto de Angie]');
+    expect(body).toContain('[13 · Ubicación de Dormitorios]');
     expect(body).toContain('[17 · Descripción del servicio Amoblamiento]');
     
     // Verify Casa Country location in data attribute (for quick-view / SPA)
@@ -224,6 +236,33 @@ test.describe('Obras and Proyectos Sections', () => {
     expect(locationData).toBe('[3 · Ubicación de Casa Country]');
     expect(await casaCountryCard.getAttribute('data-description')).toBe('[4 · Descripción de Casa Country]');
     expect(await casaCountryCard.getAttribute('data-gallery')).toContain('[5 · Render o foto de Casa Country]');
+  });
+
+  test('Fachada 03 single-image gallery uses minimalist < > controls', async ({ page }) => {
+    await page.goto(`${BASE_URL}#/proyecto/fachada-03`);
+    await expect(page.locator('#project-view')).toBeVisible();
+    await expect(page.locator('.project-page-title')).toContainText('Puesta en Valor . Fachada 03');
+
+    const viewer = page.locator('#gallery-viewer-main');
+    await expect(viewer).toBeVisible();
+    await expect(viewer.locator('.gallery-viewer-next')).toHaveText('>');
+    await expect(viewer.locator('.gallery-viewer-prev')).toHaveText('<');
+    await expect(viewer.locator('.gallery-viewer-stage img, .gallery-viewer-stage video')).toHaveCount(1);
+
+    await viewer.locator('.gallery-viewer-next').click();
+    await page.waitForTimeout(200);
+    await expect(viewer.locator('.gallery-viewer-stage img, .gallery-viewer-stage video')).toHaveCount(1);
+
+    await viewer.locator('.gallery-viewer-stage').click();
+    const lightbox = page.locator('#lightbox');
+    await expect(lightbox).toBeVisible();
+    await expect(lightbox.locator('.lightbox-next')).toBeVisible();
+    await expect(lightbox.locator('.lightbox-next')).toHaveText('>');
+    await page.keyboard.press('ArrowRight');
+    await page.waitForTimeout(200);
+    await expect(lightbox).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(lightbox).toBeHidden();
   });
 
   test('should have correct section numbering', async ({ page }) => {
@@ -258,9 +297,11 @@ test.describe('Obras and Proyectos Sections', () => {
     expect(order.sobreBeforeHero).toBe(true);
 
     await expect(page.locator('.sobre-mi-badge')).toHaveCount(0);
-    await expect(page.locator('.sobre-mi-photo-name')).toHaveText(/ANGIE SERRANO SQUADRITO/);
-    await expect(page.locator('.sobre-mi-photo-role-text')).toHaveText(/ARQUITECTA/);
+    await expect(page.locator('.sobre-mi-photo-overlay')).toHaveCount(0);
+    await expect(page.locator('.sobre-mi-photo-name')).toHaveCount(0);
+    await expect(page.locator('#sobre-mi .sobre-mi-image')).toHaveAttribute('src', /angie-sobre-mi\.jpg/);
     await expect(page.locator('.logo')).toHaveAttribute('href', '#sobre-mi');
+    await expect(page.locator('.sobre-mi-text')).toContainText('atención virtual a distancia');
 
     const navHrefs = await page.locator('#nav .nav-link').evaluateAll((els) =>
       els.map((el) => el.getAttribute('href'))
@@ -271,13 +312,10 @@ test.describe('Obras and Proyectos Sections', () => {
   test('should show only ONE photo of Angie', async ({ page }) => {
     await page.goto(BASE_URL);
     
-    // Count images with Angie's photo
-    const angiePhotos = page.locator('img[src*="angie-foto.png"]');
+    // Count images with Angie's portrait
+    const angiePhotos = page.locator('#sobre-mi img.sobre-mi-image');
     await expect(angiePhotos).toHaveCount(1);
-    
-    // Should be in Sobre mí section
-    const sobreMiPhoto = page.locator('#sobre-mi img[src*="angie-foto.png"]');
-    await expect(sobreMiPhoto).toBeVisible();
+    await expect(angiePhotos).toHaveAttribute('src', /angie-sobre-mi\.jpg/);
   });
 
   test('mobile: should show both sections in mobile nav', async ({ page }) => {
@@ -298,7 +336,7 @@ test.describe('Obras and Proyectos Sections', () => {
     
     // Should show project view directly
     await expect(page.locator('#project-view')).toBeVisible();
-    await expect(page.locator('.project-page-title')).toContainText('Remodelación de sanitario');
+    await expect(page.locator('.project-page-title')).toContainText('Interiorismo - Sanitario');
   });
 
   test('deep link to proyecto should work', async ({ page }) => {
