@@ -7,9 +7,9 @@ const obraProjects = [
 ];
 
 const proyectoProjects = [
-    { slug: 'fachada-01', title: 'Puesta en Valor . Fachada 01', section: '#proyectos' },
-    { slug: 'fachada-02', title: 'Puesta en Valor . Fachada 02', section: '#proyectos' },
-    { slug: 'fachada-03', title: 'Puesta en Valor . Fachada 03', section: '#proyectos' },
+    { slug: 'fachada-01', title: 'Puesta en Valor . Fachada', section: '#proyectos' },
+    { slug: 'fachada-02', title: 'Puesta en Valor . Fachada', section: '#proyectos' },
+    { slug: 'fachada-03', title: 'Puesta en Valor . Fachada', section: '#proyectos' },
     { slug: 'dormitorios', title: 'Diseño de dormitorios', section: '#proyectos' },
     { slug: 'cocina', title: 'Amoblamiento de cocina', section: '#proyectos' }
 ];
@@ -88,7 +88,7 @@ test.describe('Ángeles Arquitectura - Desktop', () => {
     }
 
     for (const project of proyectoProjects) {
-        test(`quick-view opens for proyecto ${project.title}`, async ({ page }) => {
+        test(`quick-view opens for proyecto ${project.slug}`, async ({ page }) => {
             await page.goto(BASE_URL);
             await page.locator(project.section).scrollIntoViewIfNeeded();
             

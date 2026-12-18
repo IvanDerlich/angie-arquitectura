@@ -57,9 +57,9 @@ test.describe('Obras and Proyectos Sections', () => {
     await expect(proyectosCards).toHaveCount(5);
     
     // Verify project titles
-    await expect(proyectosCards.nth(0)).toContainText('Puesta en Valor . Fachada 01');
-    await expect(proyectosCards.nth(1)).toContainText('Puesta en Valor . Fachada 02');
-    await expect(proyectosCards.nth(2)).toContainText('Puesta en Valor . Fachada 03');
+    await expect(proyectosCards.nth(0)).toContainText('Puesta en Valor . Fachada');
+    await expect(proyectosCards.nth(1)).toContainText('Puesta en Valor . Fachada');
+    await expect(proyectosCards.nth(2)).toContainText('Puesta en Valor . Fachada');
     await expect(proyectosCards.nth(3)).toContainText('Diseño de dormitorios');
     await expect(proyectosCards.nth(4)).toContainText('Amoblamiento de cocina');
   });
@@ -241,7 +241,7 @@ test.describe('Obras and Proyectos Sections', () => {
   test('Fachada 03 single-image gallery uses minimalist < > controls', async ({ page }) => {
     await page.goto(`${BASE_URL}#/proyecto/fachada-03`);
     await expect(page.locator('#project-view')).toBeVisible();
-    await expect(page.locator('.project-page-title')).toContainText('Puesta en Valor . Fachada 03');
+    await expect(page.locator('.project-page-title')).toContainText('Puesta en Valor . Fachada');
 
     const viewer = page.locator('#gallery-viewer-main');
     await expect(viewer).toBeVisible();
@@ -265,17 +265,17 @@ test.describe('Obras and Proyectos Sections', () => {
     await expect(lightbox).toBeHidden();
   });
 
-  test('should have correct section numbering', async ({ page }) => {
+  test('should have unnumbered section labels', async ({ page }) => {
     await page.goto(BASE_URL);
     
-    // Sobre mí is first content section; Unwoven hero follows; then master order
-    await expect(page.locator('#sobre-mi .section-label')).toContainText('01');
-    await expect(page.locator('#obras .section-label')).toContainText('02');
-    await expect(page.locator('#proyectos .section-label')).toContainText('03');
-    await expect(page.locator('#actividades .section-label')).toContainText('04');
-    await expect(page.locator('#servicios .section-label')).toContainText('05');
-    await expect(page.locator('.precios .section-label')).toContainText('06');
-    await expect(page.locator('.contacto .section-label')).toContainText('07');
+    // Decorative section enumeration removed; labels are plain titles
+    await expect(page.locator('#sobre-mi .section-label')).toHaveText('SOBRE MÍ');
+    await expect(page.locator('#obras .section-label')).toHaveText('OBRAS');
+    await expect(page.locator('#proyectos .section-label')).toHaveText('PROYECTOS');
+    await expect(page.locator('#actividades .section-label')).toHaveText('QUÉ HAGO');
+    await expect(page.locator('#servicios .section-label')).toHaveText('SERVICIOS');
+    await expect(page.locator('.precios .section-label')).toHaveText('PRESUPUESTO');
+    await expect(page.locator('.contacto .section-label')).toHaveText('CONTACTO');
   });
 
   test('Sobre mí is first section with photo name overlay before Unwoven hero', async ({ page }) => {

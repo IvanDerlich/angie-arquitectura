@@ -214,10 +214,6 @@ document.querySelectorAll('.project-card').forEach(card => {
         card.className = 'actividad-card';
         card.dataset.slug = activity.slug;
         
-        const icon = document.createElement('div');
-        icon.className = 'actividad-icon';
-        icon.textContent = (index + 1).toString();
-        
         const title = document.createElement('h3');
         title.className = 'actividad-title';
         title.textContent = activity.name;
@@ -235,7 +231,6 @@ document.querySelectorAll('.project-card').forEach(card => {
             ? 'Aplicada en:' 
             : '[REEMPLAZAR: obras donde la aplicó]';
         
-        card.appendChild(icon);
         card.appendChild(title);
         card.appendChild(intro);
         card.appendChild(worksLabel);
