@@ -88,7 +88,7 @@ test.describe('Ángeles Arquitectura - Desktop', () => {
     }
 
     for (const project of proyectoProjects) {
-        test(`quick-view opens for proyecto ${project.title}`, async ({ page }) => {
+        test(`quick-view opens for proyecto ${project.slug}`, async ({ page }) => {
             await page.goto(BASE_URL);
             await page.locator(project.section).scrollIntoViewIfNeeded();
             
